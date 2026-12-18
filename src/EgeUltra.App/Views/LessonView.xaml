@@ -1,13 +1,149 @@
 <UserControl x:Class="EgeUltra.App.Views.LessonView" x:Name="Root"
-             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:models="clr-namespace:EgeUltra.Core.Models;assembly=EgeUltra.Core">
-    <ScrollViewer><StackPanel><TextBlock Text="SUPER EXPLAINER · обучение с нуля" Style="{StaticResource TitleText}" /><TextBlock Text="{Binding ModeText}" Foreground="{DynamicResource AccentSecondary}" Margin="0,5" />
-        <WrapPanel><Button Content="Математика" Command="{Binding SelectSubjectCommand}" CommandParameter="{x:Static models:SubjectId.Mathematics}" /><Button Content="Русский" Command="{Binding SelectSubjectCommand}" CommandParameter="{x:Static models:SubjectId.Russian}" /><Button Content="Информатика" Command="{Binding SelectSubjectCommand}" CommandParameter="{x:Static models:SubjectId.Informatics}" /><Button Content="Режим до самостоятельного решения" Command="{Binding ToggleTeachModeCommand}" /></WrapPanel>
-        <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="280" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-            <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,14,14"><StackPanel><TextBlock Text="Темы" Style="{StaticResource SubtitleText}" /><ListBox ItemsSource="{Binding Topics}" MaxHeight="600"><ListBox.ItemTemplate><DataTemplate><Button Content="{Binding Title}" Command="{Binding DataContext.SelectTopicCommand, ElementName=Root}" CommandParameter="{Binding}" HorizontalContentAlignment="Left" ToolTip="{Binding Summary}" /></DataTemplate></ListBox.ItemTemplate></ListBox></StackPanel></Border>
-            <StackPanel Grid.Column="1"><Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="{Binding Topic.Title}" Style="{StaticResource SubtitleText}" /><TextBlock Text="{Binding Topic.Summary}" Style="{StaticResource SecondaryText}" /><TextBlock Text="{Binding Topic.ExamCode}" Foreground="{DynamicResource AccentSecondary}" /></StackPanel></Border>
-                <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Выбери объяснение" Style="{StaticResource SubtitleText}" /><WrapPanel><Button Content="Простое" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Simple}" /><Button Content="Analogy" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Analogy}" /><Button Content="Визуализация" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Visualization}" /><Button Content="Научно" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Scientific}" /><Button Content="Примеры" Command="{Binding ExampleCommand}" /><Button Content="По шагам" Command="{Binding StepsCommand}" /><Button Content="Почему работает" Command="{Binding WhyCommand}" /><Button Content="Практика" Command="{Binding PracticeCommand}" /></WrapPanel><TextBlock Text="{Binding Explanation.Text}" FontSize="16" TextWrapping="Wrap" Margin="0,12" /><TextBlock Text="{Binding Explanation.Visualization}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" /><WrapPanel><Button Content="Я НЕ ПОНЯЛ" Command="{Binding NotUnderstoodCommand}" /><Button Content="ЕЩЁ ПРОЩЕ" Command="{Binding SimplerCommand}" /><Button Content="ОБЪЯСНИ ПО-ДРУГОМУ" Command="{Binding DifferentCommand}" /><Button Content="ПОКАЖИ НА ПРИМЕРЕ" Command="{Binding ExampleCommand}" /><Button Content="ОБЪЯСНИ ПОШАГОВО" Command="{Binding StepsCommand}" /><Button Content="ПОЧЕМУ ЭТО РАБОТАЕТ?" Command="{Binding WhyCommand}" /><Button Content="ПРОВЕРЬ МОЁ ПОНИМАНИЕ" Command="{Binding CheckUnderstandingCommand}" /><Button Content="ДАЙ ПОХОЖЕЕ ЗАДАНИЕ" Command="{Binding SimilarTaskCommand}" /></WrapPanel></StackPanel></Border>
-                <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Практика" Style="{StaticResource SubtitleText}" /><TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="17" TextWrapping="Wrap" /><TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="65" AcceptsReturn="True" /><WrapPanel><Button Content="Подсказка" Command="{Binding HintCommand}" /><Button Content="Проверить ответ" Style="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}" /><Button Content="Следующее задание" Command="{Binding NextTaskCommand}" /><Button Content="Книга ошибок" Command="{Binding OpenErrorsCommand}" /></WrapPanel><TextBlock Text="{Binding Hint}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" /><TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" /><TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" /></StackPanel></Border>
-            </StackPanel></Grid>
-    </StackPanel></ScrollViewer>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+        <Grid MinWidth="1080" Margin="0,0,0,24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0">
+                <TextBlock Text="SUPER EXPLAINER  /  УРОКИ И ПРАКТИКА" Style="{StaticResource CaptionText}"
+                           Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                <TextBlock Text="Понять тему. Решить задание. Закрепить результат." Style="{StaticResource TitleText}" Margin="0,7,0,3" />
+                <TextBlock Text="{Binding ModeText}" Foreground="{DynamicResource AccentSecondary}" TextWrapping="Wrap" />
+            </StackPanel>
+            <WrapPanel Grid.Row="1" Margin="0,14,0,16">
+                <ItemsControl ItemsSource="{Binding Subjects}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Content="{Binding Subject.Name}" Style="{StaticResource SoftButton}"
+                                    Command="{Binding DataContext.SelectSubjectCommand, ElementName=Root}"
+                                    CommandParameter="{Binding Subject.Id}" ToolTip="{Binding Subject.Description}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Content="Режим до самостоятельного решения" Command="{Binding ToggleTeachModeCommand}" />
+                <Button Content="Книга ошибок" Command="{Binding OpenErrorsCommand}" />
+            </WrapPanel>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="350" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,14,14" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Темы предмета" Style="{StaticResource SubtitleText}" />
+                        <TextBlock Text="{Binding SelectedSubject}" Style="{StaticResource SecondaryText}" Margin="0,4,0,10" />
+                        <ListBox ItemsSource="{Binding TopicItems}" MaxHeight="650" VerticalScrollBarVisibility="Auto">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectTopicCommand, ElementName=Root}"
+                                            CommandParameter="{Binding}" HorizontalContentAlignment="Left"
+                                            ToolTip="{Binding PrerequisiteText}" Margin="0,2" Padding="10,9">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Topic.Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding StageText}" Style="{StaticResource CaptionText}"
+                                                       Foreground="{DynamicResource AccentSecondary}" />
+                                            <ProgressBar Value="{Binding Mastery, Mode=OneWay}" Maximum="1" Height="5" Margin="0,5" />
+                                            <TextBlock Text="{Binding PrerequisiteText}" Style="{StaticResource CaptionText}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Text="Открытие темы требует confident по всем вложенным связям. Просмотр теории не даёт XP."
+                                   Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Grid.Column="1" Margin="0,0,14,0">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ТЕМА УРОКА" Style="{StaticResource CaptionText}"
+                                       Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Topic.Title}" Style="{StaticResource SubtitleText}" Margin="0,7,0,4" />
+                            <TextBlock Text="{Binding Topic.Summary}" Style="{StaticResource SecondaryText}" />
+                            <TextBlock Text="{Binding Topic.ExamCode}" Foreground="{DynamicResource AccentSecondary}" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock Text="Выбери способ объяснения" Style="{StaticResource SubtitleText}" />
+                                <TextBlock Text="{Binding Explanation.Style}" Style="{StaticResource CaptionText}"
+                                           HorizontalAlignment="Right" Foreground="{DynamicResource AccentSecondary}" />
+                            </Grid>
+                            <WrapPanel Margin="0,8,0,4">
+                                <Button Content="Простое" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Simple}" />
+                                <Button Content="Аналогия" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Analogy}" />
+                                <Button Content="Визуализация" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Visualization}" />
+                                <Button Content="Научно" Command="{Binding ExplainCommand}" CommandParameter="{x:Static models:ExplanationStyle.Scientific}" />
+                                <Button Content="Примеры" Command="{Binding ExampleCommand}" />
+                                <Button Content="По шагам" Command="{Binding StepsCommand}" />
+                                <Button Content="Почему работает" Command="{Binding WhyCommand}" />
+                                <Button Content="Практика" Command="{Binding PracticeCommand}" />
+                            </WrapPanel>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Explanation.Text}" FontSize="16" LineHeight="25" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Explanation.Visualization}" Style="{StaticResource SecondaryText}"
+                                               TextWrapping="Wrap" Margin="0,14,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Content="Я не понял" Command="{Binding NotUnderstoodCommand}" />
+                                <Button Content="Ещё проще" Command="{Binding SimplerCommand}" />
+                                <Button Content="Объясни по-другому" Command="{Binding DifferentCommand}" />
+                                <Button Content="Проверь моё понимание" Command="{Binding CheckUnderstandingCommand}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="ПРАКТИКА" Style="{StaticResource CaptionText}"
+                                       Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding TaskPositionText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,10" />
+                            <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="17" LineHeight="25" TextWrapping="Wrap" />
+                            <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="104"
+                                     AcceptsReturn="True" TextWrapping="Wrap" Margin="0,14,0,4"
+                                     ToolTip="Введи ответ; он сохранится после проверки" />
+                            <WrapPanel>
+                                <Button Content="Подсказка" Command="{Binding HintCommand}" />
+                                <Button Content="Проверить ответ" Style="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}" />
+                                <Button Content="Следующее" Command="{Binding NextTaskCommand}" />
+                                <Button Content="Похожее задание" Command="{Binding SimilarTaskCommand}" />
+                            </WrapPanel>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0"
+                                    Visibility="{Binding Hint, Converter={StaticResource EmptyToVisibility}}">
+                                <TextBlock Text="{Binding Hint}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" />
+                            </Border>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,10,0,0"
+                                    Visibility="{Binding Feedback, Converter={StaticResource EmptyToVisibility}}">
+                                <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" LineHeight="22" />
+                            </Border>
+                            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource CompactCard}">
+                        <StackPanel>
+                            <TextBlock Text="Честная проверка" Style="{StaticResource HeadingText}" />
+                            <TextBlock Text="XP начисляется только за заслуженный правильный ответ по правилам progression. Ошибка сохраняется для повторения. Развёрнутый ответ и код ждут проверки эксперта, а не автоматической пятёрки."
+                                       Style="{StaticResource CaptionText}" Margin="0,7,0,0" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
 </UserControl>

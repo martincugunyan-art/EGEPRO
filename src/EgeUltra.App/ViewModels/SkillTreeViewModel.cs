@@ -1,3 +1,4 @@
+using EgeUltra.Adaptive.Services;
 using EgeUltra.App.Services;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Content;
@@ -23,12 +24,13 @@ public sealed class SkillTreeViewModel : ViewModelBase
     private readonly IUnitOfWork _unitOfWork;
     private readonly MainViewModel _main;
     private readonly INavigationService _navigation;
+    private readonly TopicAccessService _access;
     private SubjectId _selectedSubject = SubjectId.Mathematics;
     private IReadOnlyList<SkillTopicItem> _items = Array.Empty<SkillTopicItem>();
 
-    public SkillTreeViewModel(IContentCatalog catalog, IUnitOfWork unitOfWork, MainViewModel main, INavigationService navigation)
+    public SkillTreeViewModel(IContentCatalog catalog, IUnitOfWork unitOfWork, MainViewModel main, INavigationService navigation, TopicAccessService access)
     {
-        _catalog = catalog; _unitOfWork = unitOfWork; _main = main; _navigation = navigation;
+        _catalog = catalog; _unitOfWork = unitOfWork; _main = main; _navigation = navigation; _access = access;
         SelectSubjectCommand = new RelayCommand<SubjectId>(subject => _ = RunSafeAsync(() => LoadAsync(subject)));
         OpenTopicCommand = new RelayCommand<SkillTopicItem>(item => _ = RunSafeAsync(() => OpenTopicAsync(item)));
         RefreshCommand = SafeCommand(() => LoadAsync(SelectedSubject));
@@ -48,15 +50,14 @@ public sealed class SkillTreeViewModel : ViewModelBase
         SelectedSubject = subject;
         var progress = (await _unitOfWork.Repository<TopicProgress>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == _main.ProfileId).ToArray();
         var topics = _catalog.GetTopics(subject);
-        Items = topics.Select(topic =>
+        Items = _access.GetTopics(subject, _main.ProfileId, progress).Select(item => new SkillTopicItem
         {
-            var state = progress.FirstOrDefault(item => item.TopicId == topic.Id);
-            // A topic itself is available when all its prerequisites are confident; the first foundation topic is always available.
-            var unlocked = topic.PrerequisiteIds.Count == 0 || topic.PrerequisiteIds.All(id => progress.FirstOrDefault(item => item.TopicId == id)?.Stage >= SkillStage.Confident);
-            var prerequisiteText = topic.PrerequisiteIds.Count == 0 ? "Фундамент · открыто с начала" : "Требует: " + string.Join(", ", topic.PrerequisiteIds.Select(id => _catalog.FindTopic(id)?.Title ?? id));
-            return new SkillTopicItem { Topic = topic, Progress = state, IsUnlocked = unlocked, PrerequisiteText = prerequisiteText };
+            Topic = item.Topic,
+            Progress = item.Progress,
+            IsUnlocked = item.IsUnlocked,
+            PrerequisiteText = item.PrerequisiteText
         }).ToArray();
-        StatusMessage = $"Темы: {topics.Count}. Стадии вычисляются по попыткам, времени, подсказкам и повторению.";
+        StatusMessage = $"Темы: {topics.Count}. Стадии и вложенные связи вычисляются по попыткам, времени, подсказкам и повторению.";
     }
 
     private async Task OpenTopicAsync(SkillTopicItem? item)

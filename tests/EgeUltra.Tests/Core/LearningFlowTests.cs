@@ -255,6 +255,49 @@ public sealed class LearningFlowTests
     }
 
     [Fact]
+    public async Task TopicAccessChecksNestedPrerequisitesAndProfileOwnership()
+    {
+        await using var fixture = new SqliteTestFixture();
+        await fixture.InitializeAsync();
+        var access = new TopicAccessService(fixture.Catalog, new PlacementEngine());
+        var topics = fixture.Catalog.GetTopics(SubjectId.Mathematics);
+        var candidate = topics.FirstOrDefault(topic => topic.PrerequisiteIds.Any(id =>
+            fixture.Catalog.FindTopic(id)?.PrerequisiteIds.Count > 0));
+        Assert.NotNull(candidate);
+        var directProgress = candidate!.PrerequisiteIds.Select(id => new TopicProgress
+        {
+            ProfileId = fixture.Profile.Id,
+            TopicId = id,
+            SubjectId = SubjectId.Mathematics,
+            Stage = SkillStage.Confident
+        }).ToArray();
+
+        var locked = access.GetTopics(SubjectId.Mathematics, fixture.Profile.Id, directProgress)
+            .Single(item => item.Topic.Id == candidate.Id);
+        Assert.False(locked.IsUnlocked);
+
+        var allConfident = topics.Select(topic => new TopicProgress
+        {
+            ProfileId = fixture.Profile.Id,
+            TopicId = topic.Id,
+            SubjectId = SubjectId.Mathematics,
+            Stage = SkillStage.Confident
+        }).ToArray();
+        Assert.True(access.GetTopics(SubjectId.Mathematics, fixture.Profile.Id, allConfident)
+            .Single(item => item.Topic.Id == candidate.Id).IsUnlocked);
+
+        var foreignProgress = allConfident.Select(item => new TopicProgress
+        {
+            ProfileId = Guid.NewGuid(),
+            TopicId = item.TopicId,
+            SubjectId = item.SubjectId,
+            Stage = SkillStage.Confident
+        }).ToArray();
+        Assert.False(access.GetTopics(SubjectId.Mathematics, fixture.Profile.Id, foreignProgress)
+            .Single(item => item.Topic.Id == candidate.Id).IsUnlocked);
+    }
+
+    [Fact]
     public async Task DashboardUsesRealAttemptsAndCatalogTopicTitle()
     {
         await using var fixture = new SqliteTestFixture();

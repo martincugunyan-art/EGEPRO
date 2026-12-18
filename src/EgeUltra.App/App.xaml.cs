@@ -208,6 +208,7 @@ public partial class App : Application
         services.AddSingleton<SuperExplainer>();
         services.AddSingleton<ErrorClassifier>();
         services.AddSingleton<PlacementEngine>();
+        services.AddSingleton<TopicAccessService>();
         services.AddSingleton<ProgressionService>();
         services.AddSingleton<IProgressionService>(provider => provider.GetRequiredService<ProgressionService>());
         services.AddSingleton<LearningOrchestrator>();
