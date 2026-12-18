@@ -46,7 +46,16 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var smokeTest = e.Args.Any(argument => string.Equals(argument, "--smoke-test", StringComparison.OrdinalIgnoreCase));
-        if (smokeTest) ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+        if (smokeTest)
+        {
+            ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
+            DispatcherUnhandledException += (_, args) =>
+            {
+                WriteSmokeLog("FAIL: Dispatcher: " + args.Exception);
+                args.Handled = true;
+                Shutdown(-1);
+            };
+        }
         try
         {
             _provider = ConfigureServices(smokeTest).BuildServiceProvider();
