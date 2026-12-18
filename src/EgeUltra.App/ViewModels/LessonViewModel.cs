@@ -263,7 +263,9 @@ public sealed class LessonViewModel : ViewModelBase
         {
             var result = await _orchestrator.SubmitAnswerAsync(_main.ProfileId, CurrentTask.Id, Answer, (int)_stopwatch.Elapsed.TotalSeconds, HintsUsed);
             var category = result.ErrorEntry is null ? string.Empty : $"\nПричина: {result.ErrorEntry.Category}.";
-            Feedback = $"{(result.Grade.IsCorrect ? "ВЕРНО" : result.RequiresHumanReview ? "НУЖНА ПРОВЕРКА ЭКСПЕРТА" : "ПОКА НЕ ВЕРНО")}\n{result.Grade.Feedback}\n\nРазбор: {CurrentTask.Explanation}{category}\n\nXP: +{result.AwardedXp}. Монеты: +{result.AwardedCoins}. Стадия: {result.Stage}. Освоение: {result.Mastery:P0}.";
+            var solution = CurrentTask.SolutionSteps.Count == 0 ? string.Empty :
+                "\n\nПо шагам:\n" + string.Join("\n", CurrentTask.SolutionSteps.Select((step, index) => $"{index + 1}) {step}"));
+            Feedback = $"{(result.Grade.IsCorrect ? "ВЕРНО" : result.RequiresHumanReview ? "НУЖНА ПРОВЕРКА ЭКСПЕРТА" : "ПОКА НЕ ВЕРНО")}\n{result.Grade.Feedback}\n\nРазбор: {CurrentTask.Explanation}{solution}{category}\n\nXP: +{result.AwardedXp}. Монеты: +{result.AwardedCoins}. Стадия: {result.Stage}. Освоение: {result.Mastery:P0}.";
             if (result.Grade.IsCorrect) _solvedTasks.Add(CurrentTask.Id);
             else if (TeachUntilSolved && !result.RequiresHumanReview)
             {

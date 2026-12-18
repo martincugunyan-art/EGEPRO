@@ -31,6 +31,11 @@ public sealed record ExamQuestionResult(string TaskId, string Answer, bool IsCor
 {
     public string StatusText => RequiresHumanReview ? "Требует эксперта" : IsCorrect ? "Верно" : "Ошибка";
     public string PointsText => $"{AwardedPoints} / {MaxPoints}";
+    public string Prompt { get; init; } = string.Empty;
+    public string CorrectAnswer { get; init; } = string.Empty;
+    public string Explanation { get; init; } = string.Empty;
+    public IReadOnlyList<string> SolutionSteps { get; init; } = Array.Empty<string>();
+    public string CorrectAnswerLabel => RequiresHumanReview ? "Ориентир для экспертной проверки" : "Правильный ответ";
 }
 public sealed record ExamCompletionResult(Guid AttemptId, int PrimaryScore, int MaxPrimaryScore, int? TestScore, int AnsweredCount, int TotalCount, IReadOnlyList<ExamQuestionResult> Questions, string Warning);
 

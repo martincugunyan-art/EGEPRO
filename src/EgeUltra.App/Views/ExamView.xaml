@@ -185,8 +185,22 @@
                                         </Grid>
                                         <TextBlock Text="{Binding StatusText}" Style="{StaticResource CaptionText}"
                                                    Foreground="{DynamicResource AccentSecondary}" Margin="0,4,0,8" />
+                                        <TextBlock Text="{Binding Prompt}" TextWrapping="Wrap" LineHeight="23" Margin="0,0,0,8" />
                                         <TextBlock Text="{Binding Answer, StringFormat=Ваш ответ: {0}}" TextWrapping="Wrap" />
+                                        <TextBlock Margin="0,7,0,0" TextWrapping="Wrap">
+                                            <Run Text="{Binding CorrectAnswerLabel}" FontWeight="SemiBold" />
+                                            <Run Text=": " />
+                                            <Run Text="{Binding CorrectAnswer}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" Margin="0,7,0,0" />
                                         <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Margin="0,7,0,0" />
+                                        <ItemsControl ItemsSource="{Binding SolutionSteps}" Margin="0,8,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding .}" TextWrapping="Wrap" Margin="0,3" Foreground="{DynamicResource AccentSecondary}" />
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>

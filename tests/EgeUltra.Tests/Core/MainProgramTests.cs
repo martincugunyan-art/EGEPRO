@@ -43,6 +43,7 @@ public sealed class MainProgramTests
         Assert.NotEmpty(arithmetic);
         Assert.Empty(fixture.Catalog.GetMainProgramTasks("math-arithmetic"));
         Assert.All(arithmetic, task => Assert.False(task.IsMainProgram));
+        Assert.All(arithmetic.Where(task => task.Id.Contains("-g", StringComparison.Ordinal)), task => Assert.True(task.IsGenerated));
         Assert.False(fixture.Catalog.FindTask("math-arithmetic-1")!.IsMainProgram);
         Assert.False(fixture.Catalog.FindTask("rus-paronyms-g1-d4")!.IsMainProgram);
 
@@ -74,6 +75,9 @@ public sealed class MainProgramTests
                 Assert.Equal(12, variant.Tasks.Select(task => task.Id).Distinct().Count());
                 Assert.Equal(10, variant.Tasks.Count(task => !task.RequiresHumanReview));
                 Assert.Equal(2, variant.Tasks.Count(task => task.RequiresHumanReview));
+                var availableGenerated = fixture.Catalog.GetSubject(subjectId).MainProgramTasks
+                    .Count(task => task.IsGenerated && !task.RequiresHumanReview);
+                Assert.Equal(Math.Min(2, availableGenerated), variant.Tasks.Count(task => task.IsGenerated));
                 Assert.All(variant.Tasks, task => Assert.True(task.IsMainProgram, task.Id));
                 foreach (var task in variant.Tasks.Where(task => !task.RequiresHumanReview))
                     Assert.True(grader.Grade(task, task.CorrectAnswer).IsCorrect, task.Id);

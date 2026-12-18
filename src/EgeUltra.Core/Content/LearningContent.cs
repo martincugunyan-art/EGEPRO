@@ -63,6 +63,7 @@ public sealed class LearningTask
     public MaterialMetadata Metadata { get; init; } = MaterialMetadata.Authored(DateTime.UtcNow.Year);
     public bool RequiresHumanReview => AnswerKind == AnswerKind.ExtendedResponse || AnswerKind == AnswerKind.Code;
     public bool IsMainProgram { get; init; }
+    public bool IsGenerated { get; init; }
 }
 
 public sealed class BossDefinition

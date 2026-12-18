@@ -89,6 +89,11 @@ public sealed class ExamViewModelTests
         Assert.Equal(0, viewModel.RemainingSeconds);
         Assert.Equal("00:00", viewModel.TimerText);
         Assert.NotNull(viewModel.Result);
+        var review = Assert.Single(viewModel.Result!.Questions);
+        Assert.False(string.IsNullOrWhiteSpace(review.Prompt));
+        Assert.False(string.IsNullOrWhiteSpace(review.CorrectAnswer));
+        Assert.False(string.IsNullOrWhiteSpace(review.Explanation));
+        Assert.NotEmpty(review.SolutionSteps);
         Assert.Null(viewModel.Result!.TestScore);
         Assert.Contains("не официальная", viewModel.Result.Warning, StringComparison.OrdinalIgnoreCase);
         Assert.False(viewModel.HasActiveSession);

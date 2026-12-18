@@ -64,6 +64,7 @@ public sealed class ParameterizedTaskGenerator
             EstimatedSeconds = Seconds(difficulty),
             ScoreWeight = Score(difficulty),
             IsMainProgram = BelongsToMainProgram(topic.Id, difficulty, spec.Steps),
+            IsGenerated = true,
             MaterialOrigin = material.Origin,
             MaterialSource = material.Source,
             Metadata = material

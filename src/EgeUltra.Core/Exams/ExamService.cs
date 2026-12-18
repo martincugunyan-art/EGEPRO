@@ -32,11 +32,17 @@ public sealed class ExamService
             .ThenBy(task => task.Difficulty).ThenBy(task => task.Id, StringComparer.Ordinal).ToArray();
         var automatic = ordered.Where(task => !task.RequiresHumanReview).ToArray();
         var extended = ordered.Where(task => task.RequiresHumanReview).ToArray();
-        if (automatic.Length < 10 || extended.Length < 2)
+        var authored = automatic.Where(task => !task.IsGenerated).ToArray();
+        var generated = automatic.Where(task => task.IsGenerated).ToArray();
+        var generatedCount = Math.Min(2, generated.Length);
+        var authoredCount = 10 - generatedCount;
+        if (authored.Length < authoredCount || extended.Length < 2)
             throw new InvalidOperationException($"Subject {subjectId} does not have a complete advanced main-program variant.");
-        var offset = ((variantNumber - 1) * 3) % automatic.Length;
-        var selected = automatic.Skip(offset).Take(10).Concat(automatic.Take(Math.Max(0, 10 - automatic.Skip(offset).Take(10).Count()))).Take(10)
-            .Concat(extended.Take(2)).ToArray();
+        var selected = TakeRotating(authored, variantNumber, authoredCount)
+            .Concat(TakeRotating(generated, variantNumber, generatedCount))
+            .Concat(TakeRotating(extended, variantNumber, 2)).ToArray();
+        if (selected.Length != 12 || selected.Select(task => task.Id).Distinct(StringComparer.Ordinal).Count() != 12)
+            throw new InvalidOperationException($"Subject {subjectId} produced an incomplete or duplicate main-program variant.");
         return new ExamVariant
         {
             Id = $"authored-{subjectId}-{year}-{variantNumber}",
@@ -46,6 +52,14 @@ public sealed class ExamService
             Tasks = selected,
             TimeLimitSeconds = 3600
         };
+    }
+
+    private static LearningTask[] TakeRotating(IReadOnlyList<LearningTask> tasks, int variantNumber, int count)
+    {
+        if (count == 0) return Array.Empty<LearningTask>();
+        if (tasks.Count < count) throw new InvalidOperationException("Not enough tasks for the requested variant.");
+        var offset = ((variantNumber - 1) * 3) % tasks.Count;
+        return tasks.Skip(offset).Concat(tasks.Take(offset)).Take(count).ToArray();
     }
 
     public async Task<ExamSession> StartAsync(Guid profileId, ExamVariant variant, CancellationToken cancellationToken = default)
@@ -104,7 +118,13 @@ public sealed class ExamService
             var maxPoints = Math.Max(1, task.ScoreWeight);
             var awarded = grade.IsCorrect && !grade.RequiresHumanReview ? maxPoints : 0;
             results.Add(new ExamQuestionResult(task.Id, answer ?? string.Empty, grade.IsCorrect, grade.RequiresHumanReview,
-                awarded, maxPoints, grade.RequiresHumanReview ? "Требуется проверка по критериям; автопроверка не выставляет баллы." : grade.Feedback));
+                awarded, maxPoints, grade.RequiresHumanReview ? "Требуется проверка по критериям; автопроверка не выставляет баллы." : grade.Feedback)
+            {
+                Prompt = task.Prompt,
+                CorrectAnswer = task.CorrectAnswer,
+                Explanation = task.Explanation,
+                SolutionSteps = task.SolutionSteps.ToArray()
+            });
         }
         var primary = results.Sum(result => result.AwardedPoints);
         var maxPrimary = results.Sum(result => result.MaxPoints);
