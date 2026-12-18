@@ -85,7 +85,7 @@ public partial class App : Application
             if (capture is not null)
             {
                 await capture.CaptureAsync(main, window);
-                WriteSmokeLog("PASS: 4 live WPF visuals rendered from the populated isolated profile.");
+                WriteSmokeLog("PASS: 5 live WPF visuals rendered from the populated isolated profile.");
                 window.Close();
                 Shutdown(0);
                 return;

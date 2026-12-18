@@ -105,7 +105,7 @@ jobs:
           $logText = if (Test-Path $log) { Get-Content -LiteralPath $log -Raw } else { "" }
           if (Test-Path $log) { Copy-Item -LiteralPath $log -Destination (Join-Path $capture "capture.log") -Force }
           $pngs = @(Get-ChildItem -LiteralPath $capture -Filter *.png -File)
-          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:") -and $pngs.Count -eq 4
+          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:") -and $pngs.Count -eq 5
           if (-not $succeeded) {
             $detail = ($logText -replace "[\r\n]+", " ").Trim()
             if ($detail.Length -gt 6000) { $detail = $detail.Substring(0, 6000) }
@@ -121,7 +121,7 @@ jobs:
             }
             Write-Host "Verified live WPF render: $($png.Name), $width x $height, $($png.Length) bytes"
           }
-          Write-Host "::notice::Captured Dashboard, Lesson, active Exam and Exam result from the real running WPF window."
+          Write-Host "::notice::Captured Dashboard overview/details, Lesson, active Exam and Exam result from the real running WPF window."
       - name: Upload live WPF visuals
         if: always()
         uses: actions/upload-artifact@v4

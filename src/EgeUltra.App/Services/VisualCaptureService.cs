@@ -9,6 +9,7 @@ using EgeUltra.Adaptive.Planning;
 using EgeUltra.Adaptive.Placement;
 using EgeUltra.Adaptive.Services;
 using EgeUltra.App.ViewModels;
+using EgeUltra.App.Views;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Content;
 using EgeUltra.Core.Models;
@@ -117,6 +118,7 @@ internal sealed class VisualCaptureService
         await main.NavigateAsync("Dashboard", null, cancellationToken);
         await PumpRenderAsync(350);
         await CaptureWindowAsync(window, "01-dashboard-wpf.png");
+        await CaptureDashboardDetailsAsync(window);
 
         await OpenLessonAsync(main, cancellationToken);
         await PumpRenderAsync(350);
@@ -163,12 +165,37 @@ internal sealed class VisualCaptureService
             saved and completed through ExamViewModel/ExamService. No chart sample-data API exists.
 
             Files:
-            01-dashboard-wpf.png — populated analytics dashboard
+            01-dashboard-wpf.png — populated analytics dashboard and complete charts
+            01-dashboard-details-wpf.png — real scrolled subjects, missions and achievements
             02-lesson-wpf.png — accessible real lesson topic and task
             03-exam-wpf.png — active exam with saved answers and question palette
             04-exam-result-wpf.png — completed exam and honest review states
             """;
         await File.WriteAllTextAsync(Path.Combine(_outputDirectory, "README.txt"), manifest, cancellationToken);
+    }
+
+    private async Task CaptureDashboardDetailsAsync(MainWindow window)
+    {
+        var dashboard = FindVisualChild<DashboardView>(window)
+            ?? throw new InvalidOperationException("Dashboard view was not created for details capture.");
+        var scroll = FindVisualChild<ScrollViewer>(dashboard)
+            ?? throw new InvalidOperationException("Dashboard ScrollViewer was not created for details capture.");
+        await CaptureWindowAsync(window, "01-dashboard-details-wpf.png", () =>
+        {
+            if (scroll.ScrollableHeight <= 0) throw new InvalidOperationException("Dashboard details are not scrollable.");
+            scroll.ScrollToVerticalOffset(scroll.ScrollableHeight * 0.85);
+        });
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is T match) return match;
+            if (FindVisualChild<T>(child) is { } nested) return nested;
+        }
+        return null;
     }
 
     private async Task OpenLessonAsync(MainViewModel main, CancellationToken cancellationToken)
@@ -206,7 +233,7 @@ internal sealed class VisualCaptureService
         await Task.Delay(80);
     }
 
-    private async Task CaptureWindowAsync(MainWindow window, string fileName)
+    private async Task CaptureWindowAsync(MainWindow window, string fileName, Action? beforeRender = null)
     {
         const int width = 1440;
         const int height = 960;
@@ -245,6 +272,8 @@ internal sealed class VisualCaptureService
             host.UpdateLayout();
             if (root.ActualWidth < 1400 || root.ActualHeight < 900)
                 throw new InvalidOperationException($"Live root did not resize: {root.ActualWidth}x{root.ActualHeight}.");
+            beforeRender?.Invoke();
+            host.UpdateLayout();
             bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
             bitmap.Render(host);
             var bottomRight = new byte[4];
