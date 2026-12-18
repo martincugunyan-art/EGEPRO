@@ -60,7 +60,7 @@ public sealed class LearningTask
     public int ScoreWeight { get; init; } = 1;
     public MaterialOrigin MaterialOrigin { get; init; } = MaterialOrigin.AuthoredTraining;
     public string MaterialSource { get; init; } = "EGE 80+ ULTRA — авторское тренировочное задание";
-    public bool RequiresExpertReview => AnswerKind == AnswerKind.ExtendedResponse || AnswerKind == AnswerKind.Code;
+    public bool RequiresHumanReview => AnswerKind == AnswerKind.ExtendedResponse || AnswerKind == AnswerKind.Code;
 }
 
 public sealed class BossDefinition

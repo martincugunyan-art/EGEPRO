@@ -44,10 +44,10 @@ public sealed partial class AnswerGrader : IAnswerGrader
 
     private static bool MultipleChoiceEquals(string normalized, IEnumerable<string> accepted)
     {
-        var actual = normalized.Split(',', ';', ' ', '|', StringSplitOptions.RemoveEmptyEntries).OrderBy(value => value).ToArray();
+        var actual = normalized.Split(new[] { ',', ';', ' ', '|' }, StringSplitOptions.RemoveEmptyEntries).OrderBy(value => value).ToArray();
         return accepted.Any(candidate =>
         {
-            var expected = Normalize(candidate).Split(',', ';', ' ', '|', StringSplitOptions.RemoveEmptyEntries).OrderBy(value => value).ToArray();
+            var expected = Normalize(candidate).Split(new[] { ',', ';', ' ', '|' }, StringSplitOptions.RemoveEmptyEntries).OrderBy(value => value).ToArray();
             return actual.SequenceEqual(expected, StringComparer.OrdinalIgnoreCase);
         });
     }

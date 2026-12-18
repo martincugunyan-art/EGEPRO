@@ -93,7 +93,7 @@ public sealed class CodeLabViewModel : ViewModelBase
     private void VisualizeSearch() => SetSnapshots(_visualizer.BinarySearch(ParseValues().OrderBy(value => value), int.Parse(SearchTarget)));
     private void SetSnapshots(IReadOnlyList<AlgorithmSnapshot> snapshots) { Snapshots = snapshots; SnapshotIndex = 0; OnPropertyChanged(nameof(CurrentSnapshot)); OnPropertyChanged(nameof(SnapshotText)); }
     private void MoveSnapshot(int delta) { if (Snapshots.Count == 0) return; SnapshotIndex = Math.Clamp(SnapshotIndex + delta, 0, Snapshots.Count - 1); OnPropertyChanged(nameof(CurrentSnapshot)); OnPropertyChanged(nameof(SnapshotText)); }
-    private int[] ParseValues() => ValuesText.Split(',', ';', ' ', '\n', StringSplitOptions.RemoveEmptyEntries).Select(value => int.Parse(value.Trim())).ToArray();
+    private int[] ParseValues() => ValuesText.Split(new[] { ',', ';', ' ', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(value => int.Parse(value.Trim())).ToArray();
     private void ConvertNumber() => NumberResult = _numbers.Convert(NumberInput, FromBase, ToBase);
     private void GenerateTruthTable()
     {
