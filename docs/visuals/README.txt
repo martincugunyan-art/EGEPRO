@@ -1,5 +1,5 @@
 EGE 80+ ULTRA — live WPF visual capture
-Generated on: 2026-12-18T23:37:17.2483681Z
+Generated on: 2026-12-18T23:40:56.7921465Z
 Live root render: 1440 x 960 DIP; PNG encoded at 96 DPI.
 Interactive runner bounds: 1200 x 788 DIP.
 
@@ -17,7 +17,8 @@ LearningOrchestrator using the real catalog. The exam and its answers were creat
 saved and completed through ExamViewModel/ExamService. No chart sample-data API exists.
 
 Files:
-01-dashboard-wpf.png — populated analytics dashboard
+01-dashboard-wpf.png — populated analytics dashboard and complete charts
+01-dashboard-details-wpf.png — real scrolled subjects, missions and achievements
 02-lesson-wpf.png — accessible real lesson topic and task
 03-exam-wpf.png — active exam with saved answers and question palette
 04-exam-result-wpf.png — completed exam and honest review states
