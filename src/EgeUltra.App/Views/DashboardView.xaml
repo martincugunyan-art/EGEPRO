@@ -37,14 +37,6 @@
                 </StackPanel>
             </Grid>
 
-            <WrapPanel Grid.Row="1" Margin="0,0,0,20">
-                <Button Content="Диагностика" Style="{StaticResource PillButton}" Command="{Binding ZeroCommand}" />
-                <Button Content="Все темы" Style="{StaticResource PillButton}" Command="{Binding SubjectsCommand}" />
-                <Button Content="AI Tutor" Style="{StaticResource PillButton}" Command="{Binding AiCommand}" />
-                <Button Content="Пробный ЕГЭ" Style="{StaticResource PillButton}" Command="{Binding ExamCommand}" />
-                <Button Content="Мой прогресс" Style="{StaticResource PillButton}" Command="{Binding ProgressCommand}" />
-            </WrapPanel>
-
             <Grid Grid.Row="2" Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

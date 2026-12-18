@@ -7,7 +7,6 @@
     <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{DynamicResource PremiumFontFamily}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>

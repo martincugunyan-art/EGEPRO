@@ -1,5 +1,8 @@
+using System.ComponentModel;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -44,6 +47,11 @@ internal sealed class VisualCaptureService
         var diagnostics = _services.GetRequiredService<DiagnosticService>();
         var orchestrator = _services.GetRequiredService<LearningOrchestrator>();
         var planner = _services.GetRequiredService<DailyPlanner>();
+        var practiceTasks = catalog.Subjects.SelectMany(subject => subject.Tasks)
+            .Where(task => !task.RequiresHumanReview && task.Difficulty <= Difficulty.Basic)
+            .OrderBy(task => task.Id, StringComparer.Ordinal).ToArray();
+        if (practiceTasks.Length == 0) throw new InvalidOperationException("No foundation tasks are available for capture.");
+        var additionalPractice = new[] { 1, 4, 2, 6, 3, 5, 0 };
 
         profile.DisplayName = "Александра";
         profile.TargetScore = 80;
@@ -73,6 +81,15 @@ internal sealed class VisualCaptureService
             var answers = session.Questions.ToDictionary(question => question.Id, question => question.CorrectAnswer);
             await diagnostics.SubmitAsync(session, answers, cancellationToken);
 
+            // Vary the real workload, not the chart values: every point still comes from
+            // persisted TaskAttempt rows written by LearningOrchestrator.
+            var extraCount = additionalPractice[6 - daysAgo];
+            for (var index = 0; index < extraCount; index++)
+            {
+                var task = practiceTasks[((6 - daysAgo) * 4 + index) % practiceTasks.Length];
+                await orchestrator.SubmitAnswerAsync(profile.Id, task.Id, task.CorrectAnswer, 80, 0, cancellationToken);
+            }
+
             if (daysAgo == 0)
             {
                 // Complete part of today's actual plan through the same orchestrator used by Lesson.
@@ -96,6 +113,8 @@ internal sealed class VisualCaptureService
         window.WindowState = WindowState.Normal;
         window.Left = 0;
         window.Top = 0;
+        SetWindowBounds(window, 1440, 960);
+        await PumpRenderAsync(150);
 
         await main.NavigateAsync("Dashboard", null, cancellationToken);
         await PumpRenderAsync(350);
@@ -184,6 +203,21 @@ internal sealed class VisualCaptureService
         await dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
         await Task.Delay(80);
     }
+
+    private static void SetWindowBounds(MainWindow window, int width, int height)
+    {
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero) throw new InvalidOperationException("The live WPF window handle is unavailable.");
+        const uint noZOrder = 0x0004;
+        const uint noActivate = 0x0010;
+        const uint frameChanged = 0x0020;
+        if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, width, height, noZOrder | noActivate | frameChanged))
+            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the WPF capture bounds.");
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr handle, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
 
     private async Task CaptureWindowAsync(MainWindow window, string fileName)
     {

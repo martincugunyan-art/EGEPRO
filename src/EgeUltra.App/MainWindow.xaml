@@ -12,7 +12,7 @@
         <Border Grid.Column="0" Margin="18,18,0,18" Background="{DynamicResource PanelBackground}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="26">
             <Grid Margin="12,16">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,74,0,4">
+                <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled" Margin="0,74,0,4">
                     <ItemsControl ItemsSource="{Binding NavigationItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

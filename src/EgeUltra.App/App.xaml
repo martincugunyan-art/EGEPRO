@@ -13,6 +13,7 @@
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Cards.xaml" />
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Navigation.xaml" />
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Inputs.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Scrollbars.xaml" />
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Charts.xaml" />
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Dialogs.xaml" />
                 <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Animations.xaml" />
