@@ -23,6 +23,24 @@ jobs:
         run: dotnet build EGEPRO.sln -c Release --no-restore
       - name: Test
         run: dotnet test tests/EgeUltra.Tests/EgeUltra.Tests.csproj -c Release --no-build --logger "console;verbosity=detailed" --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+      - name: Report failed tests as annotations
+        if: always()
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path TestResults -Filter *.trx -Recurse -ErrorAction SilentlyContinue
+          foreach ($file in $files) {
+            [xml]$xml = Get-Content -LiteralPath $file.FullName -Raw
+            foreach ($result in $xml.SelectNodes("//*[local-name()='UnitTestResult']")) {
+              if ($result.outcome -ne "Passed") {
+                $messageNode = $result.SelectSingleNode(".//*[local-name()='Message']")
+                $stackNode = $result.SelectSingleNode(".//*[local-name()='StackTrace']")
+                $message = if ($null -ne $messageNode) { $messageNode.InnerText } else { "No message" }
+                $stack = if ($null -ne $stackNode) { $stackNode.InnerText } else { "" }
+                $text = "$($result.testName): $message $stack" -replace "[\r\n]+", " "
+                Write-Host "::error::$text"
+              }
+            }
+          }
       - name: Upload test results even on failure
         if: always()
         uses: actions/upload-artifact@v4
