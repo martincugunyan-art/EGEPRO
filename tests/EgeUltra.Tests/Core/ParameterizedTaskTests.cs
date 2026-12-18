@@ -16,7 +16,7 @@ public sealed class ParameterizedTaskTests
         foreach (var subject in fixture.Catalog.Subjects)
         {
             var supported = subject.Topics.Where(topic => ParameterizedTaskGenerator.Supports(topic.Id)).ToArray();
-            var generated = subject.Tasks.Where(task => task.Id.Contains("-g", StringComparison.Ordinal)).ToArray();
+            var generated = subject.Tasks.Where(IsGenerated).ToArray();
             Assert.Equal(supported.Length * 5 * ParameterizedTaskGenerator.VariantsPerLevel, generated.Length);
             generatedCount += generated.Length;
             foreach (var topic in supported)
@@ -46,7 +46,7 @@ public sealed class ParameterizedTaskTests
         using var fixture = new SqliteTestFixture();
         var grader = new AnswerGrader();
         var generated = fixture.Catalog.Subjects.SelectMany(subject => subject.Tasks)
-            .Where(task => task.Id.Contains("-g", StringComparison.Ordinal)).ToArray();
+            .Where(IsGenerated).ToArray();
         Assert.Equal(60, generated.Length);
         foreach (var task in generated)
         {
@@ -55,4 +55,7 @@ public sealed class ParameterizedTaskTests
             Assert.False(result.RequiresHumanReview);
         }
     }
+
+    private static bool IsGenerated(LearningTask task) =>
+        task.Id.Contains("-g1-d", StringComparison.Ordinal) || task.Id.Contains("-g2-d", StringComparison.Ordinal);
 }
