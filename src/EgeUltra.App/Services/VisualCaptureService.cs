@@ -1,8 +1,5 @@
-using System.ComponentModel;
 using System.IO;
-using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -114,8 +111,6 @@ internal sealed class VisualCaptureService
         window.Left = 0;
         window.Top = 0;
         await PumpRenderAsync(150);
-        SetWindowBounds(window, 1440, 960);
-        await PumpRenderAsync(150);
 
         await main.NavigateAsync("Dashboard", null, cancellationToken);
         await PumpRenderAsync(350);
@@ -149,11 +144,14 @@ internal sealed class VisualCaptureService
         var manifest = $"""
             EGE 80+ ULTRA — live WPF visual capture
             Generated on: {DateTime.UtcNow:O}
-            Window: {window.ActualWidth:0} x {window.ActualHeight:0} DIP; PNG encoded at 96 DPI.
+            Live root render: 1440 x 960 DIP; PNG encoded at 96 DPI.
+            Interactive runner bounds: {window.ActualWidth:0} x {window.ActualHeight:0} DIP.
 
-            These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow,
-            its real DataTemplates, styles, bindings and controls on a Windows runner. They are
-            not HTML, mocked images, design-time XAML previews or desktop/OS screenshots.
+            These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow
+            root visual after a live Measure/Arrange at 1440 x 960. Its real DataContext,
+            DataTemplates, styles, bindings and controls are used on a Windows runner. The
+            interactive work area is smaller, so offscreen layout of that same live root is used.
+            They are not HTML, mocked images, design-time XAML previews or desktop/OS screenshots.
 
             The capture uses an isolated temporary SQLite database and the fictional profile
             "Александра". Seven days of attempts, streak, XP, achievements, missions and the
@@ -205,28 +203,24 @@ internal sealed class VisualCaptureService
         await Task.Delay(80);
     }
 
-    private static void SetWindowBounds(MainWindow window, int width, int height)
-    {
-        var handle = new WindowInteropHelper(window).Handle;
-        if (handle == IntPtr.Zero) throw new InvalidOperationException("The live WPF window handle is unavailable.");
-        const uint noZOrder = 0x0004;
-        const uint noActivate = 0x0010;
-        if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, width, height, noZOrder | noActivate))
-            throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the WPF capture bounds.");
-    }
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetWindowPos(IntPtr handle, IntPtr insertAfter, int x, int y, int width, int height, uint flags);
-
     private async Task CaptureWindowAsync(MainWindow window, string fileName)
     {
-        var width = (int)Math.Ceiling(window.ActualWidth);
-        var height = (int)Math.Ceiling(window.ActualHeight);
-        if (width < 1400 || height < 900)
-            throw new InvalidOperationException($"WPF capture has invalid dimensions {width}x{height}; expected at least 1400x900.");
+        const int width = 1440;
+        const int height = 960;
+        var root = window.Content as FrameworkElement
+            ?? throw new InvalidOperationException("The live WPF window root is unavailable.");
+
+        // The CI interactive work area is only 1200x800. Arrange the already-live window
+        // root at the desired size instead of substituting a design-time or mocked visual.
+        root.Measure(new Size(width, height));
+        root.Arrange(new Rect(0, 0, width, height));
+        root.UpdateLayout();
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(window);
+        bitmap.Render(root);
+        root.InvalidateMeasure();
+        window.InvalidateMeasure();
+        window.UpdateLayout();
+
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
         var path = Path.Combine(_outputDirectory, fileName);
