@@ -67,15 +67,20 @@ jobs:
           $log = Join-Path $pwd "artifacts\smoke-test.log"
           $env:EGE80PLUS_SMOKE_LOG = $log
           $process = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
-          if (-not $process.WaitForExit(60000)) {
+          $timedOut = -not $process.WaitForExit(60000)
+          if ($timedOut) {
             $process.Kill()
-            throw "WPF smoke test timed out."
+            $process.WaitForExit(5000)
           }
-          if (Test-Path $log) { Get-Content -LiteralPath $log -Raw | Write-Host }
-          if ($process.ExitCode -ne 0) { throw "WPF smoke test exited with code $($process.ExitCode)." }
-          if (-not (Test-Path $log) -or (Get-Content -LiteralPath $log -Raw) -notlike "PASS:*") {
-            throw "WPF smoke test did not write its success marker."
+          $logText = if (Test-Path $log) { Get-Content -LiteralPath $log -Raw } else { "" }
+          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:")
+          if (-not $succeeded) {
+            $detail = ($logText -replace "[\r\n]+", " ").Trim()
+            if ($detail.Length -gt 6000) { $detail = $detail.Substring(0, 6000) }
+            Write-Host "::error::WPF smoke failed; timedOut=$timedOut; exit=$($process.ExitCode); log=$detail"
+            throw "WPF smoke test failed; see the annotation for the application log."
           }
+          Write-Host $logText
           Write-Host "::notice::Published WPF shell passed DI, SQLite, theme and 15-view navigation smoke test."
       - name: Verify and checksum published app
         shell: pwsh
