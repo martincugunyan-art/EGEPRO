@@ -212,14 +212,40 @@ internal sealed class VisualCaptureService
 
         // The CI interactive work area is only 1200x800. Arrange the already-live window
         // root at the desired size instead of substituting a design-time or mocked visual.
-        root.Measure(new Size(width, height));
-        root.Arrange(new Rect(0, 0, width, height));
-        root.UpdateLayout();
-        var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(root);
-        root.InvalidateMeasure();
-        window.InvalidateMeasure();
-        window.UpdateLayout();
+        var oldWidth = root.Width;
+        var oldHeight = root.Height;
+        var oldHorizontalAlignment = root.HorizontalAlignment;
+        var oldVerticalAlignment = root.VerticalAlignment;
+        RenderTargetBitmap? bitmap = null;
+        try
+        {
+            root.Width = width;
+            root.Height = height;
+            root.HorizontalAlignment = HorizontalAlignment.Left;
+            root.VerticalAlignment = VerticalAlignment.Top;
+            root.Measure(new Size(width, height));
+            root.Arrange(new Rect(0, 0, width, height));
+            root.UpdateLayout();
+            if (root.ActualWidth < 1400 || root.ActualHeight < 900)
+                throw new InvalidOperationException($"Live root did not resize: {root.ActualWidth}x{root.ActualHeight}.");
+            bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            var bottomRight = new byte[4];
+            bitmap.CopyPixels(new Int32Rect(width - 1, height - 1, 1, 1), bottomRight, 4, 0);
+            if (bottomRight[3] == 0)
+                throw new InvalidOperationException("The live root did not cover the full capture bitmap.");
+        }
+        finally
+        {
+            root.Width = oldWidth;
+            root.Height = oldHeight;
+            root.HorizontalAlignment = oldHorizontalAlignment;
+            root.VerticalAlignment = oldVerticalAlignment;
+            root.InvalidateMeasure();
+            window.InvalidateMeasure();
+            window.UpdateLayout();
+        }
+        if (bitmap is null) throw new InvalidOperationException("WPF bitmap was not created.");
 
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));
