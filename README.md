@@ -51,7 +51,7 @@ dotnet publish src/EgeUltra.App/EgeUltra.App.csproj `
   -o artifacts/EGE80Plus
 ```
 
-GitHub Actions workflow `windows.yml` выполняет restore, Release build, xUnit и publish на `windows-2022`. Артефакт появляется только после успешного job; локальный XML/syntax check не заменяет его.
+GitHub Actions workflow `windows.yml` выполняет restore, Release build, xUnit, publish и smoke-тест на `windows-2022`. После успешного job публикуются артефакты `EGE80Plus-windows-x64` (self-contained приложение и `SHA256SUMS.txt`) и `EGE80Plus-test-results` (TRX). Их можно скачать со страницы конкретного Actions run. Smoke-тест запускает именно опубликованный EXE с `--smoke-test`, использует временную SQLite-базу и не затрагивает профиль пользователя; локальный XML/syntax check не заменяет Windows CI.
 
 ## Данные, offline и безопасность
 
