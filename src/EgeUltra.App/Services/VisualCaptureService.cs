@@ -10,7 +10,6 @@ using EgeUltra.App.ViewModels;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Content;
 using EgeUltra.Core.Models;
-using EgeUltra.Core.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EgeUltra.App.Services;

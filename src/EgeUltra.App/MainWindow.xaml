@@ -12,20 +12,7 @@
         <Border Grid.Column="0" Margin="18,18,0,18" Background="{DynamicResource PanelBackground}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="26">
             <Grid Margin="12,16">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,18">
-                    <Border Width="46" Height="46" CornerRadius="15" Background="{DynamicResource Accent}">
-                        <TextBlock Text="E" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource OnAccent}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="80+" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondary}"
-                               HorizontalAlignment="Center" Margin="0,7,0,0" />
-                </StackPanel>
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,74,0,4">
                     <ItemsControl ItemsSource="{Binding NavigationItems}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
@@ -37,16 +24,6 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
-                <StackPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,14,0,0">
-                    <Border Style="{StaticResource SoftIcon}" Width="38" Height="38" CornerRadius="13">
-                        <TextBlock Text="✓" Foreground="{DynamicResource AccentSecondary}" FontSize="17"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="{Binding Level, StringFormat={}{0} ур.}" Style="{StaticResource CaptionText}"
-                               HorizontalAlignment="Center" Margin="0,6,0,0" />
-                    <TextBlock Text="{Binding Coins, StringFormat={}{0} монет}" Style="{StaticResource CaptionText}"
-                               Foreground="{DynamicResource AccentSecondary}" HorizontalAlignment="Center" />
-                </StackPanel>
             </Grid>
         </Border>
 
@@ -75,18 +52,21 @@
                             <TextBlock Text="ULTRA" FontSize="9" Foreground="{DynamicResource TextSecondary}" />
                         </StackPanel>
                     </StackPanel>
-                    <ItemsControl Grid.Column="1" ItemsSource="{Binding PrimaryNavigationItems}" HorizontalAlignment="Center">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Style="{StaticResource TopNavButton}" Content="{Binding ShortTitle}" ToolTip="{Binding Title}"
-                                        Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding Key}" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <Border Grid.Column="1" Background="{DynamicResource InputBackground}" CornerRadius="22"
+                            Padding="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ItemsControl ItemsSource="{Binding PrimaryNavigationItems}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource TopNavButton}" Content="{Binding ShortTitle}" ToolTip="{Binding Title}"
+                                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                            CommandParameter="{Binding Key}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Border>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
                         <Border Style="{StaticResource ProfileChip}" Margin="0,0,7,0">
                             <StackPanel>

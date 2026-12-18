@@ -5,6 +5,11 @@ on:
     branches: [main, 'arena/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_visuals:
+        description: Commit the captured WPF PNG files to docs/visuals on the current branch
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -147,3 +152,33 @@ jobs:
             artifacts/EGE80Plus/
             TestResults/
           if-no-files-found: error
+
+  publish-visuals:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.publish_visuals }}
+    needs: build-test
+    runs-on: windows-2022
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: EGE80Plus-wpf-visuals
+          path: artifacts/wpf-visuals
+      - name: Publish visual evidence on the current branch
+        shell: pwsh
+        run: |
+          $source = Join-Path $pwd "artifacts\wpf-visuals"
+          $target = Join-Path $pwd "docs\visuals"
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Copy-Item -Path (Join-Path $source "*.png") -Destination $target -Force
+          Copy-Item -LiteralPath (Join-Path $source "README.txt") -Destination $target -Force
+          git add -- docs/visuals
+          $changes = @(git diff --cached --name-only)
+          if ($changes.Count -eq 0) {
+            Write-Host "Visual evidence is already up to date."
+            exit 0
+          }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "[skip ci] Update live WPF visual evidence"
+          git push origin "$env:GITHUB_REF_NAME"

@@ -254,7 +254,7 @@
                                             <StackPanel>
                                                 <TextBlock Text="{Binding Answer, StringFormat=Ваш ответ: {0}}" TextWrapping="Wrap" />
                                                 <TextBlock Margin="0,8,0,0" TextWrapping="Wrap">
-                                                    <Run Text="{Binding CorrectAnswerLabel}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding CorrectAnswer}" />
+                                                    <Run Text="{Binding CorrectAnswerLabel, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding CorrectAnswer, Mode=OneWay}" />
                                                 </TextBlock>
                                                 <TextBlock Text="{Binding Explanation}" TextWrapping="Wrap" LineHeight="22" Margin="0,10,0,0" />
                                                 <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" LineHeight="22" Margin="0,8,0,0" />
