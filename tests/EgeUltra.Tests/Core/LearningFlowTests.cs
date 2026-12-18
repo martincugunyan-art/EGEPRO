@@ -262,7 +262,10 @@ public sealed class LearningFlowTests
         var access = new TopicAccessService(fixture.Catalog, new PlacementEngine());
         var topics = fixture.Catalog.GetTopics(SubjectId.Mathematics);
         var candidate = topics.FirstOrDefault(topic => topic.PrerequisiteIds.Any(id =>
-            fixture.Catalog.FindTopic(id)?.PrerequisiteIds.Count > 0));
+        {
+            var prerequisite = fixture.Catalog.FindTopic(id);
+            return prerequisite?.PrerequisiteIds.Any(nestedId => !topic.PrerequisiteIds.Contains(nestedId)) == true;
+        }));
         Assert.NotNull(candidate);
         var directProgress = candidate!.PrerequisiteIds.Select(id => new TopicProgress
         {
