@@ -79,6 +79,51 @@ public sealed class LearningFlowTests
     }
 
     [Fact]
+    public async Task ExtendedResponseIsSavedForReviewWithoutAutomaticRewards()
+    {
+        await using var fixture = new SqliteTestFixture();
+        await fixture.InitializeAsync();
+        var orchestrator = fixture.CreateOrchestrator();
+        var task = fixture.Catalog.FindTask("math-extended-1")!;
+        const string answer = "По теореме Пифагора c=10; площадь S=6*8/2=24.";
+
+        var result = await orchestrator.SubmitAnswerAsync(fixture.Profile.Id, task.Id, answer, 30, 0);
+
+        Assert.True(result.RequiresHumanReview);
+        Assert.False(result.Grade.IsCorrect);
+        Assert.Equal(0, result.AwardedXp);
+        Assert.Equal(0, result.TotalXp);
+        Assert.Equal(0, result.Mastery);
+        Assert.Null(result.ErrorEntry);
+        var attempt = Assert.Single(await fixture.UnitOfWork.Repository<TaskAttempt>().GetAllAsync());
+        Assert.Equal(answer, attempt.Answer);
+        Assert.True(attempt.RequiresHumanReview);
+        Assert.False(attempt.IsCorrect);
+        Assert.Equal(0, attempt.XpAwarded);
+        Assert.Empty(await fixture.UnitOfWork.Repository<ErrorEntry>().GetAllAsync());
+        Assert.Empty(await fixture.UnitOfWork.Repository<TopicProgress>().GetAllAsync());
+    }
+
+    [Fact]
+    public async Task ErrorReviewRejectsAnotherProfile()
+    {
+        await using var fixture = new SqliteTestFixture();
+        await fixture.InitializeAsync();
+        var orchestrator = fixture.CreateOrchestrator();
+        await orchestrator.SubmitAnswerAsync(fixture.Profile.Id, "math-arithmetic-1", "17", 30, 0);
+        var error = Assert.Single(await fixture.UnitOfWork.Repository<ErrorEntry>().GetAllAsync());
+        var otherProfile = new UserProfile { DisplayName = "Другой профиль" };
+        await fixture.UnitOfWork.Repository<UserProfile>().AddAsync(otherProfile);
+        await fixture.UnitOfWork.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            orchestrator.ReviewErrorAsync(otherProfile.Id, error.Id, "18", 30));
+
+        Assert.Single(await fixture.UnitOfWork.Repository<TaskAttempt>().GetAllAsync());
+        Assert.Equal(1, error.MistakeCount);
+    }
+
+    [Fact]
     public void PlacementRequiresConfirmationAfterOneAttempt()
     {
         using var fixture = new SqliteTestFixture();
