@@ -113,7 +113,9 @@
                         <StackPanel>
                             <TextBlock Text="ПРАКТИКА" Style="{StaticResource CaptionText}"
                                        Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding TaskPositionText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,10" />
+                            <TextBlock Text="{Binding TaskPositionText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,5" />
+                            <TextBlock Text="{Binding MaterialStatusText}" Style="{StaticResource CaptionText}"
+                                       Foreground="{DynamicResource AccentSecondary}" TextWrapping="Wrap" Margin="0,0,0,10" />
                             <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="17" LineHeight="25" TextWrapping="Wrap" />
                             <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="104"
                                      AcceptsReturn="True" TextWrapping="Wrap" Margin="0,14,0,4"

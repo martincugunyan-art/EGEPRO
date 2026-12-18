@@ -12,6 +12,7 @@ public sealed partial class InformaticsCatalog : SubjectCatalogBase
         BuildProgrammingPath();
         BuildExamTopics();
         BuildBosses();
+        AddParameterizedTasks();
         ValidateCatalog();
     }
 

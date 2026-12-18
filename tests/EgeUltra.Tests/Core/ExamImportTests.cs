@@ -26,6 +26,10 @@ public sealed class ExamImportTests
         Assert.NotNull(variant);
         Assert.False(variant!.IsOfficial);
         Assert.Equal("4", variant.Tasks[0].CorrectAnswer);
+        Assert.Equal(2026, variant.Tasks[0].Metadata.Year);
+        Assert.Equal("Локальный файл пользователя", variant.Tasks[0].Metadata.Source);
+        Assert.Equal("user-supplied-v1", variant.Tasks[0].Metadata.SpecificationVersion);
+        Assert.False(variant.Tasks[0].Metadata.IsOfficial);
     }
 
     [Fact]

@@ -31,6 +31,15 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
 
     protected void AddBoss(BossDefinition boss) => _bosses.Add(boss);
 
+    protected void AddParameterizedTasks()
+    {
+        var generator = new ParameterizedTaskGenerator();
+        foreach (var topic in _topics.ToArray())
+        {
+            foreach (var task in generator.Generate(topic, Material)) AddTask(task);
+        }
+    }
+
     protected LearningTopic MakeTopic(string id, string title, string summary, string examCode, int order,
         string[] prerequisites, TopicContent content) => new()
     {
@@ -62,7 +71,10 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
         Choices = choices ?? Array.Empty<string>(),
         SolutionSteps = solutionSteps ?? Array.Empty<string>(),
         XpReward = xpReward,
-        EstimatedSeconds = estimatedSeconds
+        EstimatedSeconds = estimatedSeconds,
+        MaterialOrigin = Material.Origin,
+        MaterialSource = Material.Source,
+        Metadata = Material
     };
 
     protected static TopicContent MakeContent(string simple, string analogy, string visualization,
@@ -92,6 +104,9 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
         {
             if (!topicIds.Contains(task.TopicId))
                 throw new InvalidOperationException($"Unknown topic {task.TopicId} in {task.Id}.");
+            if (task.Metadata.Year is < 2000 or > 2100 || string.IsNullOrWhiteSpace(task.Metadata.Source) ||
+                string.IsNullOrWhiteSpace(task.Metadata.SpecificationVersion))
+                throw new InvalidOperationException($"Task {task.Id} has incomplete material metadata.");
         }
 
         foreach (var boss in _bosses)

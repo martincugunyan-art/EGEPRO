@@ -11,6 +11,7 @@ public sealed partial class MathematicsCatalog : SubjectCatalogBase
         BuildFoundation();
         BuildExamTopics();
         BuildBosses();
+        AddParameterizedTasks();
         ValidateCatalog();
     }
 

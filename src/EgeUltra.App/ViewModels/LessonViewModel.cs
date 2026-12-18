@@ -97,6 +97,9 @@ public sealed class LessonViewModel : ViewModelBase
             return $"Задание {(index < 0 ? 0 : index + 1)} из {tasks.Count} · {DifficultyText(CurrentTask.Difficulty)}";
         }
     }
+    public string MaterialStatusText => CurrentTask?.Metadata is { } metadata
+        ? $"{metadata.Year} · {metadata.Source} · {(metadata.IsOfficial ? "официальный источник" : "не официальный материал ФИПИ")}"
+        : string.Empty;
 
     public RelayCommand<SubjectId> SelectSubjectCommand { get; }
     public RelayCommand<TopicAccessItem> SelectTopicCommand { get; }
@@ -304,6 +307,7 @@ public sealed class LessonViewModel : ViewModelBase
         OnPropertyChanged(nameof(ProgressText));
         OnPropertyChanged(nameof(ModeText));
         OnPropertyChanged(nameof(TaskPositionText));
+        OnPropertyChanged(nameof(MaterialStatusText));
     }
 
     private void CheckUnderstanding()

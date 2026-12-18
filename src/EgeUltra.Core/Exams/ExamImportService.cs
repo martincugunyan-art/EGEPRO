@@ -64,13 +64,14 @@ public sealed class ExamImportService
     {
         Validate(document);
         var origin = document.IsOfficial ? MaterialOrigin.OfficialDemo : MaterialOrigin.UserImport;
+        var material = new MaterialMetadata(document.MaterialYear, document.Source, origin, document.SpecificationVersion, document.IsOfficial);
         return new ExamVariant
         {
             Id = document.VariantKey,
             Title = document.Title,
             SubjectId = document.SubjectId,
             TimeLimitSeconds = document.TimeLimitSeconds,
-            Material = new MaterialMetadata(document.MaterialYear, document.Source, origin, document.SpecificationVersion, document.IsOfficial),
+            Material = material,
             Tasks = document.Tasks.Select(task => new LearningTask
             {
                 Id = task.Id,
@@ -88,7 +89,8 @@ public sealed class ExamImportService
                 ScoreWeight = Math.Max(1, task.ScoreWeight),
                 EstimatedSeconds = Math.Max(1, task.EstimatedSeconds),
                 MaterialOrigin = origin,
-                MaterialSource = document.Source
+                MaterialSource = document.Source,
+                Metadata = material
             }).ToArray()
         };
     }
