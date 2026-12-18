@@ -113,6 +113,7 @@ internal sealed class VisualCaptureService
         window.WindowState = WindowState.Normal;
         window.Left = 0;
         window.Top = 0;
+        await PumpRenderAsync(150);
         SetWindowBounds(window, 1440, 960);
         await PumpRenderAsync(150);
 
@@ -210,8 +211,7 @@ internal sealed class VisualCaptureService
         if (handle == IntPtr.Zero) throw new InvalidOperationException("The live WPF window handle is unavailable.");
         const uint noZOrder = 0x0004;
         const uint noActivate = 0x0010;
-        const uint frameChanged = 0x0020;
-        if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, width, height, noZOrder | noActivate | frameChanged))
+        if (!SetWindowPos(handle, IntPtr.Zero, 0, 0, width, height, noZOrder | noActivate))
             throw new Win32Exception(Marshal.GetLastWin32Error(), "Could not set the WPF capture bounds.");
     }
 
@@ -223,8 +223,8 @@ internal sealed class VisualCaptureService
     {
         var width = (int)Math.Ceiling(window.ActualWidth);
         var height = (int)Math.Ceiling(window.ActualHeight);
-        if (width < 1200 || height < 760)
-            throw new InvalidOperationException($"WPF capture has invalid dimensions {width}x{height}.");
+        if (width < 1400 || height < 900)
+            throw new InvalidOperationException($"WPF capture has invalid dimensions {width}x{height}; expected at least 1400x900.");
         var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
         bitmap.Render(window);
         var encoder = new PngBitmapEncoder();

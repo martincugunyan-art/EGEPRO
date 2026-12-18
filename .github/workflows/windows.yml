@@ -116,7 +116,7 @@ jobs:
             $bytes = [IO.File]::ReadAllBytes($png.FullName)
             $width = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 16))
             $height = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 20))
-            if ($png.Length -lt 20000 -or $width -lt 1200 -or $height -lt 760) {
+            if ($png.Length -lt 20000 -or $width -lt 1400 -or $height -lt 900) {
               throw "Invalid WPF capture $($png.Name): bytes=$($png.Length), dimensions=$width x $height"
             }
             Write-Host "Verified live WPF render: $($png.Name), $width x $height, $($png.Length) bytes"
