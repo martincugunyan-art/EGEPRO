@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -148,9 +149,10 @@ internal sealed class VisualCaptureService
             Interactive runner bounds: {window.ActualWidth:0} x {window.ActualHeight:0} DIP.
 
             These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow
-            root visual after a live Measure/Arrange at 1440 x 960. Its real DataContext,
-            DataTemplates, styles, bindings and controls are used on a Windows runner. The
-            interactive work area is smaller, so offscreen layout of that same live root is used.
+            root visual after a live Measure/Arrange at 1440 x 960 in a temporary offscreen
+            host. Its real DataContext, DataTemplates, styles, bindings and controls are used
+            on a Windows runner, then the same root is returned to the window. The interactive
+            work area is smaller, so the offscreen host avoids only the parent window clip.
             They are not HTML, mocked images, design-time XAML previews or desktop/OS screenshots.
 
             The capture uses an isolated temporary SQLite database and the fictional profile
@@ -209,27 +211,41 @@ internal sealed class VisualCaptureService
         const int height = 960;
         var root = window.Content as FrameworkElement
             ?? throw new InvalidOperationException("The live WPF window root is unavailable.");
-
-        // The CI interactive work area is only 1200x800. Arrange the already-live window
-        // root at the desired size instead of substituting a design-time or mocked visual.
+        var dataContext = root.DataContext;
+        var rootBackground = (root as Panel)?.Background;
         var oldWidth = root.Width;
         var oldHeight = root.Height;
         var oldHorizontalAlignment = root.HorizontalAlignment;
         var oldVerticalAlignment = root.VerticalAlignment;
+        var host = new Grid { Width = width, Height = height, DataContext = dataContext };
+        TextElement.SetForeground(host, window.Foreground);
+        TextElement.SetFontFamily(host, window.FontFamily);
+        TextElement.SetFontSize(host, window.FontSize);
+        TextElement.SetFontWeight(host, window.FontWeight);
+        TextElement.SetFontStyle(host, window.FontStyle);
+        host.Language = window.Language;
+        host.FlowDirection = window.FlowDirection;
         RenderTargetBitmap? bitmap = null;
+
+        // Detach only the visual parent, not the data or controls. This avoids the small
+        // interactive window's clip while rendering the same live root offscreen.
+        root.DataContext = dataContext;
+        if (root is Panel panel) panel.Background = rootBackground;
+        window.Content = null;
+        host.Children.Add(root);
         try
         {
             root.Width = width;
             root.Height = height;
-            root.HorizontalAlignment = HorizontalAlignment.Left;
-            root.VerticalAlignment = VerticalAlignment.Top;
-            root.Measure(new Size(width, height));
-            root.Arrange(new Rect(0, 0, width, height));
-            root.UpdateLayout();
+            root.HorizontalAlignment = HorizontalAlignment.Stretch;
+            root.VerticalAlignment = VerticalAlignment.Stretch;
+            host.Measure(new Size(width, height));
+            host.Arrange(new Rect(0, 0, width, height));
+            host.UpdateLayout();
             if (root.ActualWidth < 1400 || root.ActualHeight < 900)
                 throw new InvalidOperationException($"Live root did not resize: {root.ActualWidth}x{root.ActualHeight}.");
             bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
-            bitmap.Render(root);
+            bitmap.Render(host);
             var bottomRight = new byte[4];
             bitmap.CopyPixels(new Int32Rect(width - 1, height - 1, 1, 1), bottomRight, 4, 0);
             if (bottomRight[3] == 0)
@@ -237,10 +253,13 @@ internal sealed class VisualCaptureService
         }
         finally
         {
+            host.Children.Remove(root);
             root.Width = oldWidth;
             root.Height = oldHeight;
             root.HorizontalAlignment = oldHorizontalAlignment;
             root.VerticalAlignment = oldVerticalAlignment;
+            window.Content = root;
+            root.DataContext = dataContext;
             root.InvalidateMeasure();
             window.InvalidateMeasure();
             window.UpdateLayout();
