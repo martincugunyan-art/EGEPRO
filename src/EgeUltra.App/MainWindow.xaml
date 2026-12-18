@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="EGE 80+ ULTRA" Width="1440" Height="900" MinWidth="1200" MinHeight="760"
         WindowStartupLocation="CenterScreen" Background="{DynamicResource WindowBackground}">
-    <Grid Background="{DynamicResource WindowBackground}">
+    <Grid x:Name="RootGrid" Background="{DynamicResource WindowBackground}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="94" />
             <ColumnDefinition Width="*" />
