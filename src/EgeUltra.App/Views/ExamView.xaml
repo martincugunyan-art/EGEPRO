@@ -126,7 +126,7 @@
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{Binding Session.Variant.Title}" Style="{StaticResource HeadingText}" FontSize="21" TextWrapping="Wrap" />
                             <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,0" />
-                            <ProgressBar Value="{Binding AnsweredCount}" Maximum="{Binding Questions.Count}" Height="6" Margin="0,12,20,0" />
+                            <ProgressBar Value="{Binding AnsweredCount, Mode=OneWay}" Maximum="{Binding Questions.Count, Mode=OneWay}" Height="6" Margin="0,12,20,0" />
                             <TextBlock Text="{Binding MaterialWarning}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" Margin="0,8,20,0" />
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource InsetCard}" Padding="24,13" Margin="20,0,0,0" MinWidth="160">

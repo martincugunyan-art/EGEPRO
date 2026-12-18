@@ -315,7 +315,7 @@ public sealed class LearningFlowTests
         Assert.Equal(1, snapshot.Subjects.Sum(subject => subject.Attempts));
         Assert.False(string.IsNullOrWhiteSpace(snapshot.ContinueTopicId));
         Assert.Equal(fixture.Catalog.FindTopic(snapshot.ContinueTopicId!)!.Title, snapshot.ContinueTopicTitle);
-        Assert.Equal(1, snapshot.RecentAttempts.Count);
+        Assert.Single(snapshot.RecentAttempts);
         Assert.Contains(snapshot.Achievements, achievement => achievement.Code == "first-steps");
     }
 

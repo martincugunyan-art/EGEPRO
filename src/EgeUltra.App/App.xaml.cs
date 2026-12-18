@@ -46,7 +46,9 @@ public partial class App : Application
     {
         base.OnStartup(e);
         var smokeTest = e.Args.Any(argument => string.Equals(argument, "--smoke-test", StringComparison.OrdinalIgnoreCase));
-        if (smokeTest)
+        var captureVisuals = e.Args.Any(argument => string.Equals(argument, "--capture-visuals", StringComparison.OrdinalIgnoreCase));
+        var diagnosticMode = smokeTest || captureVisuals;
+        if (diagnosticMode)
         {
             ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
             DispatcherUnhandledException += (_, args) =>
@@ -58,9 +60,20 @@ public partial class App : Application
         }
         try
         {
-            _provider = ConfigureServices(smokeTest).BuildServiceProvider();
+            _provider = ConfigureServices(diagnosticMode, captureVisuals).BuildServiceProvider();
             await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
-            var profile = await _provider.GetRequiredService<ProfileService>().GetOrCreateDefaultAsync();
+            var profiles = _provider.GetRequiredService<ProfileService>();
+            var profile = await profiles.GetOrCreateDefaultAsync();
+            VisualCaptureService? capture = null;
+            if (captureVisuals)
+            {
+                var outputDirectory = Environment.GetEnvironmentVariable("EGE80PLUS_CAPTURE_DIR");
+                if (string.IsNullOrWhiteSpace(outputDirectory))
+                    throw new InvalidOperationException("EGE80PLUS_CAPTURE_DIR is required for visual capture.");
+                capture = new VisualCaptureService(_provider, outputDirectory);
+                await capture.PrepareProfileAsync(profile);
+                profile = await profiles.GetRequiredAsync(profile.Id);
+            }
             var main = _provider.GetRequiredService<MainViewModel>();
             await main.InitializeAsync(profile.Id);
             var themes = _provider.GetRequiredService<ThemeService>();
@@ -69,6 +82,14 @@ public partial class App : Application
             var window = new MainWindow { DataContext = main };
             MainWindow = window;
             window.Show();
+            if (capture is not null)
+            {
+                await capture.CaptureAsync(main, window);
+                WriteSmokeLog("PASS: 4 live WPF visuals rendered from the populated isolated profile.");
+                window.Close();
+                Shutdown(0);
+                return;
+            }
             if (smokeTest)
             {
                 foreach (var item in main.NavigationItems)
@@ -87,7 +108,7 @@ public partial class App : Application
         }
         catch (Exception exception)
         {
-            if (smokeTest)
+            if (diagnosticMode)
             {
                 WriteSmokeLog("FAIL: " + exception);
                 Shutdown(-1);
@@ -183,11 +204,11 @@ public partial class App : Application
         if (!string.IsNullOrWhiteSpace(path)) File.WriteAllText(path, text);
     }
 
-    private IServiceCollection ConfigureServices(bool smokeTest)
+    private IServiceCollection ConfigureServices(bool isolated, bool captureVisuals)
     {
         var services = new ServiceCollection();
         var storage = new StorageOptions();
-        if (smokeTest)
+        if (isolated)
         {
             _smokeDirectory = Path.Combine(Path.GetTempPath(), "EGE80Plus-smoke-" + Guid.NewGuid().ToString("N"));
             storage.DatabasePath = Path.Combine(_smokeDirectory, "smoke.db");
@@ -206,7 +227,12 @@ public partial class App : Application
         services.AddSingleton<SqliteSchemaMigrator>();
         services.AddSingleton<IDatabaseInitializer, DatabaseInitializer>();
         services.AddSingleton<DataPortabilityService>();
-        services.AddSingleton<IClock, SystemClock>();
+        if (captureVisuals)
+        {
+            services.AddSingleton<VisualCaptureClock>();
+            services.AddSingleton<IClock>(provider => provider.GetRequiredService<VisualCaptureClock>());
+        }
+        else services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<ProfileService>();
 
         services.AddSingleton<ISubjectCatalog, MathematicsCatalog>();
@@ -235,7 +261,7 @@ public partial class App : Application
         services.AddSingleton<ExamService>();
 
         services.AddSingleton<ISecretStore>(_ => new DpapiSecretStore(
-            smokeTest ? Path.Combine(_smokeDirectory!, "Secrets") : null));
+            isolated ? Path.Combine(_smokeDirectory!, "Secrets") : null));
         services.AddHttpClient("ege-ai");
         services.AddSingleton<LocalTutorProvider>();
         services.AddSingleton(provider => new OpenAiCompatibleTutorProvider(

@@ -1,3 +1,4 @@
+using System.Globalization;
 using EgeUltra.Adaptive.Planning;
 using EgeUltra.Adaptive.Services;
 using EgeUltra.App.Services;
@@ -41,7 +42,7 @@ public sealed class DashboardViewModel : ViewModelBase
 
     public DashboardSnapshot? Snapshot { get => _snapshot; private set => SetProperty(ref _snapshot, value); }
     public string Greeting => $"Привет, {Snapshot?.Profile.DisplayName ?? "Ученик"}!";
-    public string CurrentDate => Snapshot?.CurrentDate.ToString("dd MMMM yyyy, dddd") ?? string.Empty;
+    public string CurrentDate => Snapshot?.CurrentDate.ToString("dd MMMM yyyy, dddd", CultureInfo.GetCultureInfo("ru-RU")) ?? string.Empty;
     public string ExamCountdown => Snapshot is null ? string.Empty : $"До экзамена: {Snapshot.DaysToExam} дн. · цель {Snapshot.Profile.TargetScore}+";
     public string LevelText => Snapshot is null ? string.Empty : $"Уровень {Snapshot.Profile.Level} · {Snapshot.Profile.Xp} XP";
     public string CourseProgressValue => Snapshot is null ? "—" : $"{Snapshot.ReadinessPercent}%";

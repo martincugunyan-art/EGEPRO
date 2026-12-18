@@ -82,6 +82,48 @@ jobs:
           }
           Write-Host $logText
           Write-Host "::notice::Published WPF shell passed DI, SQLite, themes, 16-view navigation and API-key clearing smoke test."
+      - name: Capture live WPF visuals
+        shell: pwsh
+        run: |
+          $exe = Join-Path $pwd "artifacts\EGE80Plus\EGE80Plus.exe"
+          $capture = Join-Path $pwd "artifacts\wpf-visuals"
+          $log = Join-Path $pwd "artifacts\wpf-capture.log"
+          New-Item -ItemType Directory -Force -Path $capture | Out-Null
+          $env:EGE80PLUS_CAPTURE_DIR = $capture
+          $env:EGE80PLUS_SMOKE_LOG = $log
+          $process = Start-Process -FilePath $exe -ArgumentList "--capture-visuals" -PassThru
+          $timedOut = -not $process.WaitForExit(180000)
+          if ($timedOut) {
+            $process.Kill()
+            $process.WaitForExit(5000)
+          }
+          $logText = if (Test-Path $log) { Get-Content -LiteralPath $log -Raw } else { "" }
+          if (Test-Path $log) { Copy-Item -LiteralPath $log -Destination (Join-Path $capture "capture.log") -Force }
+          $pngs = @(Get-ChildItem -LiteralPath $capture -Filter *.png -File)
+          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:") -and $pngs.Count -eq 4
+          if (-not $succeeded) {
+            $detail = ($logText -replace "[\r\n]+", " ").Trim()
+            if ($detail.Length -gt 6000) { $detail = $detail.Substring(0, 6000) }
+            Write-Host "::error::WPF capture failed; timedOut=$timedOut; exit=$($process.ExitCode); pngs=$($pngs.Count); log=$detail"
+            throw "Live WPF visual capture failed; see the annotation and capture artifact."
+          }
+          foreach ($png in $pngs) {
+            $bytes = [IO.File]::ReadAllBytes($png.FullName)
+            $width = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 16))
+            $height = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 20))
+            if ($png.Length -lt 20000 -or $width -lt 1200 -or $height -lt 760) {
+              throw "Invalid WPF capture $($png.Name): bytes=$($png.Length), dimensions=$width x $height"
+            }
+            Write-Host "Verified live WPF render: $($png.Name), $width x $height, $($png.Length) bytes"
+          }
+          Write-Host "::notice::Captured Dashboard, Lesson, active Exam and Exam result from the real running WPF window."
+      - name: Upload live WPF visuals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EGE80Plus-wpf-visuals
+          path: artifacts/wpf-visuals/
+          if-no-files-found: ignore
       - name: Verify and checksum published app
         shell: pwsh
         run: |
