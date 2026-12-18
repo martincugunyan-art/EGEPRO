@@ -24,6 +24,7 @@ public sealed class LessonViewModelTests
         Assert.True(viewModel.CurrentTask!.IsMainProgram);
         Assert.NotEmpty(viewModel.GetLessonTasks(advancedTopic.Id));
         Assert.All(viewModel.GetLessonTasks(advancedTopic.Id), task => Assert.True(task.IsMainProgram));
+        Assert.Equal(viewModel.CurrentTask.Id, viewModel.Explanation!.PracticeTask!.Id);
 
         var arithmeticTopic = fixture.Catalog.FindTopic("math-arithmetic")!;
         await viewModel.SelectTopicAsync(arithmeticTopic, allowLocked: true);

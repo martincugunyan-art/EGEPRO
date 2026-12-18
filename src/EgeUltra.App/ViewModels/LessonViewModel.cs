@@ -227,7 +227,7 @@ public sealed class LessonViewModel : ViewModelBase
     private void Explain(ExplanationStyle style)
     {
         if (string.IsNullOrEmpty(_topicId)) return;
-        Explanation = _explainer.Explain(_topicId, style);
+        Explanation = _explainer.Explain(_topicId, style, mainProgramOnly: MainProgramOnly);
         StatusMessage = $"Способ объяснения: {style}";
     }
 
@@ -236,7 +236,7 @@ public sealed class LessonViewModel : ViewModelBase
         if (string.IsNullOrEmpty(_topicId)) return;
         _revision++;
         var current = Explanation?.Style ?? ExplanationStyle.Simple;
-        Explanation = _explainer.ExplainDifferently(_topicId, current, _revision);
+        Explanation = _explainer.ExplainDifferently(_topicId, current, _revision, MainProgramOnly);
         StatusMessage = "Мы изменили способ объяснения, аналогию и последовательность рассуждений — тот же текст не повторяется.";
     }
 
@@ -244,7 +244,7 @@ public sealed class LessonViewModel : ViewModelBase
     {
         if (Topic is null) return;
         var content = Topic.Content;
-        Explanation = _explainer.Explain(_topicId, ExplanationStyle.Simple);
+        Explanation = _explainer.Explain(_topicId, ExplanationStyle.Simple, mainProgramOnly: MainProgramOnly);
         Feedback = "ЕЩЁ ПРОЩЕ\n" + content.SimpleExplanation + "\n\nВыполни по шагам:\n" + string.Join("\n", content.StepByStep.Select((step, index) => $"{index + 1}) {step}"));
     }
 

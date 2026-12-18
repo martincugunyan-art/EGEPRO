@@ -21,10 +21,10 @@ public sealed class SuperExplainer
 
     public SuperExplainer(IContentCatalog catalog) => _catalog = catalog;
 
-    public ExplanationContent Explain(string topicId, ExplanationStyle style, int alternativeIndex = 0)
+    public ExplanationContent Explain(string topicId, ExplanationStyle style, int alternativeIndex = 0, bool mainProgramOnly = false)
     {
         var topic = _catalog.FindTopic(topicId) ?? throw new KeyNotFoundException($"Topic {topicId} was not found.");
-        var tasks = _catalog.GetTasks(topicId);
+        var tasks = mainProgramOnly ? _catalog.GetMainProgramTasks(topicId) : _catalog.GetTasks(topicId);
         if (style == ExplanationStyle.Practice && alternativeIndex == 0)
             return new ExplanationContent(topic, ExplanationStyle.Practice, topic.Content.PracticePrompt, tasks.FirstOrDefault(), GetVisualDescription(topic));
         var selectedStyle = style;
@@ -37,17 +37,17 @@ public sealed class SuperExplainer
         return new ExplanationContent(topic, selectedStyle, text, tasks.FirstOrDefault(), GetVisualDescription(topic));
     }
 
-    public ExplanationContent ExplainDifferently(string topicId, ExplanationStyle currentStyle, int revision)
+    public ExplanationContent ExplainDifferently(string topicId, ExplanationStyle currentStyle, int revision, bool mainProgramOnly = false)
     {
         var currentIndex = Array.IndexOf(Alternatives, currentStyle);
         var step = Math.Max(1, revision);
         var nextIndex = currentIndex < 0 ? step % Alternatives.Length : (currentIndex + step) % Alternatives.Length;
-        return Explain(topicId, Alternatives[nextIndex], 0);
+        return Explain(topicId, Alternatives[nextIndex], 0, mainProgramOnly);
     }
 
-    public LearningTask GetPracticeTask(string topicId, int completedTasks = 0)
+    public LearningTask GetPracticeTask(string topicId, int completedTasks = 0, bool mainProgramOnly = false)
     {
-        var tasks = _catalog.GetTasks(topicId);
+        var tasks = mainProgramOnly ? _catalog.GetMainProgramTasks(topicId) : _catalog.GetTasks(topicId);
         if (tasks.Count == 0)
             throw new InvalidOperationException($"Topic {topicId} has no practice tasks.");
         return tasks[Math.Clamp(completedTasks, 0, tasks.Count - 1)];
