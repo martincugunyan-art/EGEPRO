@@ -25,7 +25,7 @@ public sealed class SettingsViewModel : ViewModelBase
     private string _displayName = string.Empty;
     private DateTime? _examDate;
     private int _dailyMinutes = 60;
-    private ThemeKind _selectedTheme = ThemeKind.Dark;
+    private ThemeKind _selectedTheme = ThemeKind.Light;
     private double _fontScale = 1;
     private bool _animationsEnabled = true;
     private bool _highContrast;

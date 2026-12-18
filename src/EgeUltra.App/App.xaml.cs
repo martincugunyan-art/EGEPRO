@@ -56,12 +56,7 @@ public partial class App : Application
             await main.InitializeAsync(profile.Id);
             var themes = _provider.GetRequiredService<ThemeService>();
             themes.Apply(profile.Theme, profile.HighContrast);
-            if (smokeTest)
-            {
-                themes.Apply(ThemeKind.Light);
-                themes.Apply(ThemeKind.HighContrast);
-                themes.Apply(profile.Theme, profile.HighContrast);
-            }
+            if (smokeTest) VerifyDesignSystem(themes, profile.Theme, profile.HighContrast);
             var window = new MainWindow { DataContext = main };
             MainWindow = window;
             window.Show();
@@ -106,6 +101,36 @@ public partial class App : Application
             catch (UnauthorizedAccessException) { }
         }
         base.OnExit(e);
+    }
+
+    private static void VerifyDesignSystem(ThemeService themes, ThemeKind profileTheme, bool highContrast)
+    {
+        string[] requiredResources =
+        {
+            "PremiumAccentBrush", "BodyText", "PrimaryButton", "Card", "NavButton",
+            "SearchTextBox", "ChartCard", "DialogCard", "FadeInStoryboard"
+        };
+        foreach (var key in requiredResources)
+        {
+            if (Application.Current.TryFindResource(key) is null)
+                throw new InvalidOperationException($"Design-system resource was not found: {key}");
+        }
+
+        themes.Apply(ThemeKind.Light);
+        var light = GetThemeColor("WindowBackground");
+        themes.Apply(ThemeKind.Dark);
+        var dark = GetThemeColor("WindowBackground");
+        themes.Apply(ThemeKind.HighContrast);
+        var contrast = GetThemeColor("WindowBackground");
+        if (light == dark || dark == contrast || light == contrast)
+            throw new InvalidOperationException("Theme switching did not change the window background brush.");
+        themes.Apply(profileTheme, highContrast);
+    }
+
+    private static Color GetThemeColor(string key)
+    {
+        return (Application.Current.TryFindResource(key) as SolidColorBrush
+            ?? throw new InvalidOperationException($"Theme brush was not found: {key}")).Color;
     }
 
     private async Task VerifySettingsSecretClearingAsync(Window window)

@@ -1,0 +1,16 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Shared accents remain restrained in both regular themes. HighContrast can override subject brushes. -->
+    <Color x:Key="PremiumAccentColor">#78B85F</Color>
+    <Color x:Key="PremiumAccentHoverColor">#69A96B</Color>
+    <Color x:Key="PremiumShadowColor">#000000</Color>
+    <SolidColorBrush x:Key="PremiumAccentBrush" Color="{StaticResource PremiumAccentColor}" />
+    <SolidColorBrush x:Key="PremiumAccentHoverBrush" Color="{StaticResource PremiumAccentHoverColor}" />
+    <SolidColorBrush x:Key="PremiumShadowBrush" Color="{StaticResource PremiumShadowColor}" />
+    <SolidColorBrush x:Key="MathBrush" Color="#6F8FA8" />
+    <SolidColorBrush x:Key="RussianBrush" Color="#987DA8" />
+    <SolidColorBrush x:Key="InformaticsBrush" Color="#5F9E8F" />
+    <SolidColorBrush x:Key="MathSoftBrush" Color="#6F8FA8" Opacity="0.12" />
+    <SolidColorBrush x:Key="RussianSoftBrush" Color="#987DA8" Opacity="0.12" />
+    <SolidColorBrush x:Key="InformaticsSoftBrush" Color="#5F9E8F" Opacity="0.12" />
+</ResourceDictionary>

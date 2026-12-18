@@ -14,7 +14,7 @@ public sealed class UserProfile : IEntity
     public int StreakDays { get; set; }
     public DateTime? LastStudyDate { get; set; }
     public int DailyMinutes { get; set; } = 60;
-    public ThemeKind Theme { get; set; } = ThemeKind.Dark;
+    public ThemeKind Theme { get; set; } = ThemeKind.Light;
     public double FontScale { get; set; } = 1.0;
     public bool AnimationsEnabled { get; set; } = true;
     public bool HighContrast { get; set; }

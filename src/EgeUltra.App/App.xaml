@@ -7,28 +7,28 @@
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/EGE80Plus;component/Themes/Dark.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Colors.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Typography.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Buttons.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Cards.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Navigation.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Inputs.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Charts.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Dialogs.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Animations.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/Themes/Light.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <converters:InverseBooleanConverter x:Key="InverseBoolean" />
             <converters:NullToVisibilityConverter x:Key="NullToVisibility" />
             <converters:EmptyToVisibilityConverter x:Key="EmptyToVisibility" />
             <converters:PercentConverter x:Key="Percent" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
-            <Style TargetType="Window"><Setter Property="Background" Value="{DynamicResource WindowBackground}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="FontFamily" Value="Segoe UI Variable, Segoe UI, Arial" /><Setter Property="FontSize" Value="14" /></Style>
-            <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
-            <Style x:Key="SecondaryText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{DynamicResource TextSecondary}" /><Setter Property="FontSize" Value="12" /></Style>
-            <Style x:Key="TitleText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="28" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
-            <Style x:Key="SubtitleText" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="18" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
-            <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="{DynamicResource CardBackground}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="16" /><Setter Property="Padding" Value="20" /><Setter Property="Margin" Value="0,0,0,14" /><Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#000000" Opacity="0.22" BlurRadius="24" ShadowDepth="4" /></Setter.Value></Setter></Style>
-            <Style TargetType="Button"><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="Background" Value="{DynamicResource CardHover}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Padding" Value="16,10" /><Setter Property="Margin" Value="4" /><Setter Property="Cursor" Value="Hand" /><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border x:Name="Border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" /></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Border" Property="Background" Value="{DynamicResource Accent}" /></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Border" Property="Opacity" Value="0.75" /></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="Border" Property="Opacity" Value="0.4" /></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-            <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource Accent}" /><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
-            <Style x:Key="NavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="HorizontalContentAlignment" Value="Left" /><Setter Property="Padding" Value="12,9" /><Setter Property="Margin" Value="2" /></Style>
-            <Style TargetType="TextBox"><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="Background" Value="{DynamicResource InputBackground}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="Padding" Value="10,8" /><Setter Property="Margin" Value="4" /><Setter Property="TextWrapping" Value="Wrap" /><Setter Property="AcceptsReturn" Value="False" /></Style>
-            <Style TargetType="ComboBox"><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="Background" Value="{DynamicResource InputBackground}" /><Setter Property="Padding" Value="8,6" /><Setter Property="Margin" Value="4" /></Style>
-            <Style TargetType="ListBox"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /></Style>
-            <Style TargetType="ProgressBar"><Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" /><Setter Property="Background" Value="{DynamicResource InputBackground}" /><Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" /><Setter Property="Height" Value="10" /><Setter Property="Margin" Value="4" /></Style>
-            <Style TargetType="Slider"><Setter Property="Foreground" Value="{DynamicResource Accent}" /><Setter Property="Margin" Value="4" /></Style>
-            <Style TargetType="ToolTip"><Setter Property="Background" Value="{DynamicResource PanelBackground}" /><Setter Property="Foreground" Value="{DynamicResource TextPrimary}" /><Setter Property="BorderBrush" Value="{DynamicResource Accent}" /></Style>
+            <Style TargetType="Window">
+                <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter Property="FontFamily" Value="{DynamicResource PremiumFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
             <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DailyPlanViewModel}"><views:DailyPlanView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DiagnosticViewModel}"><views:DiagnosticView /></DataTemplate>
