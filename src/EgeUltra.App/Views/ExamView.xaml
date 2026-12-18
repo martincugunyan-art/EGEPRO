@@ -1,8 +1,194 @@
-<UserControl x:Class="EgeUltra.App.Views.ExamView" x:Name="Root" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <ScrollViewer><StackPanel><TextBlock Text="Пробный ЕГЭ" Style="{StaticResource TitleText}" /><TextBlock Text="Таймер, навигация, автосохранение и разбор. Авторские варианты честно отделены от официальных материалов." Style="{StaticResource SecondaryText}" />
-        <Border Style="{StaticResource Card}"><StackPanel Orientation="Horizontal"><ComboBox ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" Width="180" /><TextBox Text="{Binding VariantNumber}" Width="60" ToolTip="Номер авторского варианта" /><Button Content="Начать авторский вариант" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" /></StackPanel></Border>
-        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Импортированные варианты" Style="{StaticResource SubtitleText}" /><ItemsControl ItemsSource="{Binding Imported}"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Title}" Width="400" /><TextBlock Text="{Binding MaterialYear}" Width="70" /><Button Content="Начать" Command="{Binding DataContext.StartImportedCommand, ElementName=Root}" CommandParameter="{Binding}" /></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
-        <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="{Binding Session.Variant.Title}" Style="{StaticResource SubtitleText}" /><TextBlock Text="{Binding MaterialWarning}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" /><TextBlock Text="{Binding TimerText}" FontSize="32" /><TextBlock Text="{Binding ProgressText}" /><TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="18" TextWrapping="Wrap" /><TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="80" AcceptsReturn="True" /><WrapPanel><Button Content="Назад" Command="{Binding PreviousCommand}" /><Button Content="Сохранить" Command="{Binding SaveCommand}" /><Button Content="Далее" Style="{StaticResource PrimaryButton}" Command="{Binding NextCommand}" /><Button Content="Завершить и проверить" Command="{Binding FinishCommand}" /></WrapPanel><WrapPanel><ItemsControl ItemsSource="{Binding Questions}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><Button Content="{Binding Id}" Command="{Binding DataContext.SelectQuestionCommand, ElementName=Root}" CommandParameter="{Binding}" Margin="2" Padding="8,4" /></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></WrapPanel></StackPanel></Border>
-        <Border Style="{StaticResource Card}" Visibility="{Binding Result, Converter={StaticResource NullToVisibility}}"><StackPanel><TextBlock Text="Результат" Style="{StaticResource SubtitleText}" /><TextBlock Text="{Binding Result.PrimaryScore, StringFormat=Первичный балл: {0}}" /><TextBlock Text="{Binding Result.MaxPrimaryScore, StringFormat=Максимум: {0}}" /><TextBlock Text="{Binding Result.TestScore, StringFormat=Тестовый балл: {0}}" /><TextBlock Text="{Binding Result.Warning}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" /><ItemsControl ItemsSource="{Binding Result.Questions}"><ItemsControl.ItemTemplate><DataTemplate><Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,6"><StackPanel><TextBlock Text="{Binding TaskId}" FontWeight="SemiBold" /><TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" /><TextBlock Text="{Binding RequiresHumanReview, StringFormat=Требует эксперта: {0}}" Style="{StaticResource SecondaryText}" /></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
-    </StackPanel></ScrollViewer>
+<UserControl x:Class="EgeUltra.App.Views.ExamView" x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,0,24">
+            <TextBlock Text="ЭКЗАМЕНАЦИОННАЯ ПРАКТИКА" Style="{StaticResource CaptionText}"
+                       Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+            <TextBlock Text="Пробный ЕГЭ" Style="{StaticResource DisplayText}" Margin="0,7,0,3" />
+            <TextBlock Text="Таймер, палитра вопросов, автосохранение и разбор. Авторские варианты честно отделены от официальных материалов."
+                       Style="{StaticResource SecondaryText}" TextWrapping="Wrap" />
+            <ProgressBar Height="4" IsIndeterminate="True" Margin="0,10,0,0"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" />
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,16"
+                    Visibility="{Binding ShowSetup, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Новый тренировочный вариант" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="Выбери предмет, номер и год материала. Год сохраняется в метаданных попытки."
+                               Style="{StaticResource SecondaryText}" Margin="0,5,0,12" />
+                    <WrapPanel VerticalAlignment="Center">
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="Предмет" Style="{StaticResource CaptionText}" />
+                            <ComboBox ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}" Width="210" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="Номер" Style="{StaticResource CaptionText}" />
+                            <TextBox Text="{Binding VariantNumber}" Width="80" />
+                        </StackPanel>
+                        <StackPanel Margin="0,0,12,8">
+                            <TextBlock Text="Год" Style="{StaticResource CaptionText}" />
+                            <TextBox Text="{Binding VariantYear}" Width="90" />
+                        </StackPanel>
+                        <Button Content="Начать вариант" Style="{StaticResource PrimaryButton}"
+                                Command="{Binding StartCommand}" VerticalAlignment="Bottom" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    Visibility="{Binding ShowSetup, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="Импортированные варианты" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="Запускаются только варианты, импортированные в текущий профиль."
+                               Style="{StaticResource SecondaryText}" Margin="0,5,0,10" />
+                    <TextBlock Text="Пока нет импортированных вариантов. Добавь JSON через Настройки → Импорт."
+                               Style="{StaticResource SecondaryText}" TextWrapping="Wrap"
+                               Visibility="{Binding HasImported, Converter={StaticResource InverseBoolean}}" />
+                    <ItemsControl ItemsSource="{Binding Imported}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource InsetCard}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding Source}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" />
+                                            <TextBlock Text="{Binding MaterialYear, StringFormat=Год материала: {0}}" Style="{StaticResource CaptionText}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="Начать" Style="{StaticResource SoftButton}"
+                                                Command="{Binding DataContext.StartImportedCommand, ElementName=Root}"
+                                                CommandParameter="{Binding}" VerticalAlignment="Center" Margin="16,4,4,4" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0"
+                    Visibility="{Binding HasActiveSession, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding Session.Variant.Title}" Style="{StaticResource SubtitleText}" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,0" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource InsetCard}" Padding="18,10" Margin="16,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="ОСТАЛОСЬ" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding TimerText}" FontSize="30" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentSecondary}" HorizontalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <TextBlock Text="{Binding MaterialWarning}" Foreground="{DynamicResource Warning}"
+                               TextWrapping="Wrap" Margin="0,10,0,14" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="230" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Style="{StaticResource InsetCard}" Margin="0,0,16,0">
+                            <StackPanel>
+                                <TextBlock Text="ВОПРОСЫ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                                <TextBlock Text="● есть ответ · ○ без ответа" Style="{StaticResource CaptionText}" Margin="0,5,0,10" />
+                                <ItemsControl ItemsSource="{Binding QuestionItems}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding ButtonText}" ToolTip="{Binding StatusText}"
+                                                    Style="{StaticResource SoftButton}" MinWidth="62"
+                                                    Command="{Binding DataContext.SelectQuestionCommand, ElementName=Root}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="18" LineHeight="28" TextWrapping="Wrap" />
+                            <TextBlock Text="Твой ответ" Style="{StaticResource HeadingText}" Margin="0,18,0,6" />
+                            <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="140"
+                                     AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
+                                     ToolTip="Ответ сохраняется кнопкой или при переходе между вопросами" />
+                            <WrapPanel Margin="0,10,0,0">
+                                <Button Content="Назад" Command="{Binding PreviousCommand}" />
+                                <Button Content="Далее" Command="{Binding NextCommand}" />
+                                <Button Content="Сохранить" Style="{StaticResource SoftButton}" Command="{Binding SaveCommand}" />
+                                <Button Content="Завершить и проверить" Style="{StaticResource PrimaryButton}" Command="{Binding FinishCommand}" />
+                            </WrapPanel>
+                            <TextBlock Text="Развёрнутые ответы не получают автоматическую экспертную оценку."
+                                       Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,18,0,0"
+                    Visibility="{Binding Result, Converter={StaticResource NullToVisibility}}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="Результат и разбор" Style="{StaticResource SubtitleText}" />
+                        <Button Content="Новый вариант" Style="{StaticResource SoftButton}"
+                                Command="{Binding ResetCommand}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <WrapPanel Margin="0,14,0,8">
+                        <Border Style="{StaticResource MetricCard}" MinWidth="180" Margin="0,0,12,12">
+                            <StackPanel>
+                                <TextBlock Text="ПЕРВИЧНЫЙ БАЛЛ" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding PrimaryScoreText}" Style="{StaticResource MetricText}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MetricCard}" MinWidth="220" Margin="0,0,12,12">
+                            <StackPanel>
+                                <TextBlock Text="ТЕСТОВЫЙ БАЛЛ" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding TestScoreText}" Style="{StaticResource HeadingText}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource MetricCard}" MinWidth="180" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="ОТВЕТЫ" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding ResultAnsweredText}" Style="{StaticResource HeadingText}" />
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Result.Warning}" Foreground="{DynamicResource Warning}"
+                               TextWrapping="Wrap" Margin="0,4,0,14" />
+                    <ItemsControl ItemsSource="{Binding Result.Questions}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource InsetCard}">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="{Binding TaskId}" Style="{StaticResource HeadingText}" />
+                                            <TextBlock Text="{Binding PointsText}" HorizontalAlignment="Right"
+                                                       Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding StatusText}" Style="{StaticResource CaptionText}"
+                                                   Foreground="{DynamicResource AccentSecondary}" Margin="0,4,0,8" />
+                                        <TextBlock Text="{Binding Answer, StringFormat=Ваш ответ: {0}}" TextWrapping="Wrap" />
+                                        <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Margin="0,7,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

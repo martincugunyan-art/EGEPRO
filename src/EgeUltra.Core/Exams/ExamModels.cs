@@ -27,7 +27,11 @@ public sealed class ExamSession
     public int RemainingSeconds(DateTime utcNow) => Math.Max(0, Variant.TimeLimitSeconds - (int)Math.Floor((utcNow - StartedUtc).TotalSeconds));
 }
 
-public sealed record ExamQuestionResult(string TaskId, string Answer, bool IsCorrect, bool RequiresHumanReview, int AwardedPoints, int MaxPoints, string Feedback);
+public sealed record ExamQuestionResult(string TaskId, string Answer, bool IsCorrect, bool RequiresHumanReview, int AwardedPoints, int MaxPoints, string Feedback)
+{
+    public string StatusText => RequiresHumanReview ? "Требует эксперта" : IsCorrect ? "Верно" : "Ошибка";
+    public string PointsText => $"{AwardedPoints} / {MaxPoints}";
+}
 public sealed record ExamCompletionResult(Guid AttemptId, int PrimaryScore, int MaxPrimaryScore, int? TestScore, int AnsweredCount, int TotalCount, IReadOnlyList<ExamQuestionResult> Questions, string Warning);
 
 public sealed class ExamVariantImportDocument
