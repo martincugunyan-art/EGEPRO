@@ -1,10 +1,13 @@
 EGE 80+ ULTRA — live WPF visual capture
-Generated on: 2026-12-18T23:24:24.7056421Z
-Window: 1200 x 788 DIP; PNG encoded at 96 DPI.
+Generated on: 2026-12-18T23:30:22.3423737Z
+Live root render: 1440 x 960 DIP; PNG encoded at 96 DPI.
+Interactive runner bounds: 1200 x 788 DIP.
 
-These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow,
-its real DataTemplates, styles, bindings and controls on a Windows runner. They are
-not HTML, mocked images, design-time XAML previews or desktop/OS screenshots.
+These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow
+root visual after a live Measure/Arrange at 1440 x 960. Its real DataContext,
+DataTemplates, styles, bindings and controls are used on a Windows runner. The
+interactive work area is smaller, so offscreen layout of that same live root is used.
+They are not HTML, mocked images, design-time XAML previews or desktop/OS screenshots.
 
 The capture uses an isolated temporary SQLite database and the fictional profile
 "Александра". Seven days of attempts, streak, XP, achievements, missions and the
