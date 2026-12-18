@@ -1,0 +1,32 @@
+# Build output
+bin/
+obj/
+out/
+artifacts/
+*.user
+*.suo
+.vs/
+.vscode/
+
+# Test and coverage
+TestResults/
+coverage/
+*.coverage
+*.trx
+
+# Local application data and secrets
+*.db
+*.db-shm
+*.db-wal
+*.backup
+secrets.json
+.appsettings.local.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# OS
+.DS_Store
+Thumbs.db
