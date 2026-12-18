@@ -70,23 +70,32 @@ public sealed class PlacementEngine
         return topics.Last();
     }
 
-    private static string? FindGap(LearningTopic topic, IContentCatalog catalog, IReadOnlyCollection<TopicProgress> progress, HashSet<string> visited)
+    private static string? FindGap(LearningTopic topic, IContentCatalog catalog, IReadOnlyCollection<TopicProgress> progress, HashSet<string> visiting)
     {
-        if (!visited.Add(topic.Id))
-            return null;
-        foreach (var prerequisiteId in topic.PrerequisiteIds)
+        // This is a recursion stack, not a global visited set: a shared prerequisite
+        // must be checked independently in every branch. A cycle is a blocking gap.
+        if (!visiting.Add(topic.Id))
+            return topic.Id;
+        try
         {
-            var prerequisite = catalog.FindTopic(prerequisiteId);
-            if (prerequisite is null)
-                continue;
-            var state = progress.FirstOrDefault(item => item.TopicId == prerequisiteId);
-            if (state is null || state.Stage < SkillStage.Confident)
-                return prerequisiteId;
-            var nested = FindGap(prerequisite, catalog, progress, visited);
-            if (nested is not null)
-                return nested;
+            foreach (var prerequisiteId in topic.PrerequisiteIds)
+            {
+                var prerequisite = catalog.FindTopic(prerequisiteId);
+                if (prerequisite is null)
+                    return prerequisiteId;
+                var state = progress.FirstOrDefault(item => item.TopicId == prerequisiteId);
+                if (state is null || state.Stage < SkillStage.Confident)
+                    return prerequisiteId;
+                var nested = FindGap(prerequisite, catalog, progress, visiting);
+                if (nested is not null)
+                    return nested;
+            }
+            return null;
         }
-        return null;
+        finally
+        {
+            visiting.Remove(topic.Id);
+        }
     }
 
     private static double CalculateRetention(IReadOnlyList<TaskAttempt> history, DateTime utcNow)
