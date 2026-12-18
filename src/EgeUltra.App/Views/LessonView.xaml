@@ -41,7 +41,7 @@
                     <StackPanel>
                         <TextBlock Text="Темы предмета" Style="{StaticResource SubtitleText}" />
                         <TextBlock Text="{Binding SelectedSubject}" Style="{StaticResource SecondaryText}" Margin="0,4,0,10" />
-                        <ListBox ItemsSource="{Binding TopicItems}" MaxHeight="650" VerticalScrollBarVisibility="Auto">
+                        <ListBox ItemsSource="{Binding TopicItems}" MaxHeight="650" ScrollViewer.VerticalScrollBarVisibility="Auto">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <Button Command="{Binding DataContext.SelectTopicCommand, ElementName=Root}"
