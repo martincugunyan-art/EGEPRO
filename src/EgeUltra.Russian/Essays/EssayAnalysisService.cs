@@ -114,7 +114,7 @@ public sealed partial class EssayAnalysisService
         var recommendations = new List<string>();
         if (sentences.Count == 0 && words.Count > 0) recommendations.Add("Добавь завершающие знаки, чтобы предложения были различимы.");
         if (sentences.Any(sentence => Words(sentence).Count > 35)) recommendations.Add("Разбей слишком длинные предложения: в каждом оставь одну главную мысль.");
-        if (paragraphs.Length == 1 && words.Count > 80) recommendations.Add("Раздели текст на смысловые абзацы: проблема, комментарий, аргументы, вывод.");
+        if (paragraphs.Count == 1 && words.Count > 80) recommendations.Add("Раздели текст на смысловые абзацы: проблема, комментарий, аргументы, вывод.");
         var starts = sentences.Select(sentence => Words(sentence).FirstOrDefault() ?? string.Empty).Where(word => word.Length > 0).ToArray();
         if (starts.GroupBy(word => word, StringComparer.OrdinalIgnoreCase).Any(group => group.Count() > 2))
             recommendations.Add("Разнообразь начала предложений и проверь логические связки между абзацами.");

@@ -96,7 +96,7 @@ public sealed class DailyPlanner
             await repository.DeleteAsync(mission, cancellationToken);
         var calendar = _unitOfWork.Repository<CalendarEntry>();
         var oldCalendar = (await calendar.GetAllAsync(cancellationToken))
-            .Where(entry => entry.ProfileId == profileId && old.Select(mission => mission.Id).Contains(entry.MissionId))
+            .Where(entry => entry.ProfileId == profileId && entry.MissionId.HasValue && old.Any(mission => mission.Id == entry.MissionId.Value))
             .ToArray();
         foreach (var entry in oldCalendar)
             await calendar.DeleteAsync(entry, cancellationToken);

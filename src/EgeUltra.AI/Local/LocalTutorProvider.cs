@@ -31,8 +31,8 @@ public sealed class LocalTutorProvider : ITutorProvider
                 ? _explainer.Explain(topic.Id, ExplanationStyle.Practice, revision)
                 : _explainer.ExplainDifferently(topic.Id, request.Style, revision);
             var practice = explanation.PracticeTask is null ? string.Empty : $"\n\nПРАКТИКА\n{explanation.PracticeTask.Prompt}";
-            var text = $"ЛОКАЛЬНЫЙ УЧЕБНЫЙ РЕЖИМ · {topic.Title}\n\n{explanation.Text}{practice}\n\nВизуализация: {explanation.Visualization}";
-            return Task.FromResult(new TutorResponse(text, Kind, topic.Id, false,
+            var responseText = $"ЛОКАЛЬНЫЙ УЧЕБНЫЙ РЕЖИМ · {topic.Title}\n\n{explanation.Text}{practice}\n\nВизуализация: {explanation.Visualization}";
+            return Task.FromResult(new TutorResponse(responseText, Kind, topic.Id, false,
                 "Это детерминированный разбор локального курса, а не ответ подключенной языковой модели."));
         }
 

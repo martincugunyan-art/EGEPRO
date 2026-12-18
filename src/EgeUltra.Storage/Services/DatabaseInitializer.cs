@@ -36,7 +36,7 @@ public sealed class DatabaseInitializer : IDatabaseInitializer
                 command.CommandText = "PRAGMA user_version = 1;";
                 await command.ExecuteNonQueryAsync(cancellationToken);
             }
-            finally { await _context.Database.CloseConnectionAsync(cancellationToken); }
+            finally { await _context.Database.CloseConnectionAsync(); }
         }
         await _migrator.MigrateAsync(cancellationToken);
     }

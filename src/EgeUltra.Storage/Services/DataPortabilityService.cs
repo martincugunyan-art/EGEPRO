@@ -38,7 +38,7 @@ public sealed class DataPortabilityService
             command.CommandText = "PRAGMA wal_checkpoint(FULL);";
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
-        finally { await _context.Database.CloseConnectionAsync(cancellationToken); }
+        finally { await _context.Database.CloseConnectionAsync(); }
 
         File.Copy(_options.DatabasePath, destination, overwrite: true);
         return destination;
@@ -50,7 +50,7 @@ public sealed class DataPortabilityService
             throw new FileNotFoundException("Backup file was not found.", sourcePath);
         if (!IsSqliteFile(sourcePath))
             throw new InvalidDataException("The selected file is not a SQLite database.");
-        await _context.Database.CloseConnectionAsync(cancellationToken);
+        await _context.Database.CloseConnectionAsync();
         var temporary = _options.DatabasePath + ".restore-" + Guid.NewGuid().ToString("N");
         File.Copy(sourcePath, temporary, overwrite: true);
         File.Move(temporary, _options.DatabasePath, overwrite: true);
