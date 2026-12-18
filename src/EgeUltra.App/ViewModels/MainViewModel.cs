@@ -5,11 +5,12 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EgeUltra.App.ViewModels;
 
-public sealed record NavigationItem(string Key, string Title, string Icon, string Group);
+public sealed record NavigationItem(string Key, string Title, string Icon, string Group, bool IsActive = false);
 
 public sealed class MainViewModel : ViewModelBase, INavigationService
 {
     private readonly IServiceProvider _services;
+    private IReadOnlyList<NavigationItem> _navigationItems = Array.Empty<NavigationItem>();
     private ViewModelBase? _currentViewModel;
     private UserProfile? _profile;
     private int _coins;
@@ -43,7 +44,9 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         });
     }
 
-    public IReadOnlyList<NavigationItem> NavigationItems { get; }
+    public IReadOnlyList<NavigationItem> NavigationItems { get => _navigationItems; private set => SetProperty(ref _navigationItems, value); }
+    public IReadOnlyList<NavigationItem> PrimaryNavigationItems => NavigationItems
+        .Where(item => item.Key is "Dashboard" or "Plan" or "Lesson" or "Exam" or "Progress" or "Shop").ToArray();
     public RelayCommand<string> NavigateCommand { get; }
     public Guid ProfileId { get; private set; }
     public UserProfile? Profile { get => _profile; private set => SetProperty(ref _profile, value); }
@@ -51,6 +54,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
     public string ProfileName => Profile?.DisplayName ?? "Ученик";
     public int Level => Profile?.Level ?? 1;
     public int Xp => Profile?.Xp ?? 0;
+    public string LevelText => $"Уровень {Level} · {Xp:N0} XP";
     public int Coins { get => _coins; private set => SetProperty(ref _coins, value); }
     public string EquippedBadge { get => _equippedBadge; private set { if (SetProperty(ref _equippedBadge, value)) OnPropertyChanged(nameof(BadgeText)); } }
     public string BadgeText => string.IsNullOrEmpty(EquippedBadge) ? "Бейдж не выбран" : $"Бейдж: {EquippedBadge}";
@@ -91,6 +95,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         await viewModel.OnNavigatedAsync(parameter, cancellationToken);
         if (CurrentViewModel is IDisposable disposable) disposable.Dispose();
         CurrentViewModel = viewModel;
+        UpdateNavigationState(key);
         StatusMessage = string.Empty;
         ErrorMessage = string.Empty;
     }
@@ -101,6 +106,12 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         Profile = await _services.GetRequiredService<EgeUltra.Core.Services.ProfileService>().GetRequiredAsync(ProfileId, cancellationToken);
         NotifyProfileProperties();
         await RefreshWalletAsync(cancellationToken);
+    }
+
+    private void UpdateNavigationState(string key)
+    {
+        NavigationItems = NavigationItems.Select(item => item with { IsActive = item.Key == key }).ToArray();
+        OnPropertyChanged(nameof(PrimaryNavigationItems));
     }
 
     private async Task RefreshWalletAsync(CancellationToken cancellationToken)
@@ -115,5 +126,6 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         OnPropertyChanged(nameof(ProfileName));
         OnPropertyChanged(nameof(Level));
         OnPropertyChanged(nameof(Xp));
+        OnPropertyChanged(nameof(LevelText));
     }
 }

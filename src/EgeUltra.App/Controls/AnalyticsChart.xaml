@@ -1,0 +1,20 @@
+<UserControl x:Class="EgeUltra.App.Controls.AnalyticsChart"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinHeight="180"
+             ClipToBounds="True">
+    <Grid Background="Transparent">
+        <Canvas x:Name="Plot" ClipToBounds="True" Background="Transparent" />
+        <TextBlock x:Name="EmptyText"
+                   Panel.ZIndex="10"
+                   Text="Нет данных для графика"
+                   FontSize="12"
+                   Foreground="{DynamicResource TextSecondary}"
+                   HorizontalAlignment="Center"
+                   VerticalAlignment="Center"
+                   TextAlignment="Center"
+                   TextWrapping="Wrap"
+                   IsHitTestVisible="False"
+                   Visibility="Collapsed" />
+    </Grid>
+</UserControl>

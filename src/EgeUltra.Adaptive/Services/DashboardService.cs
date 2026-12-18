@@ -26,6 +26,8 @@ public sealed record DashboardSnapshot(
 {
     public int TotalAttempts { get; init; }
     public string ContinueTopicTitle { get; init; } = string.Empty;
+    public IReadOnlyList<TaskAttempt> RecentAttempts { get; init; } = Array.Empty<TaskAttempt>();
+    public IReadOnlyList<Achievement> Achievements { get; init; } = Array.Empty<Achievement>();
 }
 
 public sealed class DashboardService
@@ -51,6 +53,7 @@ public sealed class DashboardService
             ?? throw new KeyNotFoundException("Profile was not found.");
         var progress = (await _unitOfWork.Repository<TopicProgress>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId).ToArray();
         var attempts = (await _unitOfWork.Repository<TaskAttempt>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId).ToArray();
+        var achievements = (await _unitOfWork.Repository<Achievement>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId).OrderByDescending(item => item.UnlockedUtc).ToArray();
         var errors = (await _unitOfWork.Repository<ErrorEntry>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId && item.Status != ErrorStatus.Resolved).ToArray();
         var missions = (await _unitOfWork.Repository<StudyMission>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId && DateOnly.FromDateTime(item.PlanDate) == _clock.Today).OrderBy(item => item.SortOrder).ToArray();
         var exams = (await _unitOfWork.Repository<ExamAttempt>().GetAllAsync(cancellationToken)).Where(item => item.ProfileId == profileId && item.CompletedUtc.HasValue).OrderByDescending(item => item.CompletedUtc).ToArray();
@@ -78,7 +81,9 @@ public sealed class DashboardService
             nextBoss, exams.Take(5).ToArray(), forecasts, continueTopic, explanation)
         {
             TotalAttempts = attempts.Length,
-            ContinueTopicTitle = _catalog.FindTopic(continueTopic)?.Title ?? continueTopic
+            ContinueTopicTitle = _catalog.FindTopic(continueTopic)?.Title ?? continueTopic,
+            RecentAttempts = attempts,
+            Achievements = achievements
         };
     }
 }

@@ -5,6 +5,8 @@ using EgeUltra.Core.Models;
 
 namespace EgeUltra.App.ViewModels;
 
+public sealed record DashboardTrendPoint(string Label, DateTime Date, int Attempts, int CorrectAttempts);
+
 public sealed class DashboardViewModel : ViewModelBase
 {
     private readonly DashboardService _dashboard;
@@ -46,6 +48,57 @@ public sealed class DashboardViewModel : ViewModelBase
     public string AttemptsValue => Snapshot is null ? "—" : Snapshot.TotalAttempts.ToString();
     public string StreakValue => Snapshot is null ? "—" : $"{Snapshot.Profile.StreakDays} дн.";
     public string ErrorsValue => Snapshot is null ? "—" : Snapshot.ErrorBookCount.ToString();
+    public string XpValue => Snapshot is null ? "—" : $"{Snapshot.Profile.Xp:N0} XP";
+    public string LevelValue => Snapshot is null ? "—" : $"Уровень {Snapshot.Profile.Level}";
+    public IReadOnlyList<Achievement> Achievements => Snapshot?.Achievements ?? Array.Empty<Achievement>();
+    public IReadOnlyList<DashboardTrendPoint> AttemptTrend => BuildAttemptTrend();
+    public bool HasAchievements => Achievements.Count > 0;
+    public bool HasAttemptData => Snapshot?.TotalAttempts > 0;
+    public double DailyProgress
+    {
+        get
+        {
+            if (Snapshot is not { } snapshot) return 0;
+            var planned = snapshot.TodayMissions.Sum(mission => mission.TaskCount);
+            var completed = snapshot.TodayMissions.Sum(mission => mission.CompletedTaskCount);
+            return planned <= 0 ? 0 : Math.Clamp((double)completed / planned, 0, 1);
+        }
+    }
+    public string DailyProgressText
+    {
+        get
+        {
+            if (Snapshot is not { } snapshot) return string.Empty;
+            var planned = snapshot.TodayMissions.Sum(mission => mission.TaskCount);
+            var completed = snapshot.TodayMissions.Sum(mission => mission.CompletedTaskCount);
+            var minutes = snapshot.TodayMissions.Sum(mission => mission.PlannedMinutes);
+            return $"{completed} из {planned} заданий · {minutes} мин";
+        }
+    }
+    public string AttemptSummaryText
+    {
+        get
+        {
+            var trend = AttemptTrend;
+            var attempts = trend.Sum(point => point.Attempts);
+            var correct = trend.Sum(point => point.CorrectAttempts);
+            return $"7 дней · {attempts} попыток · {correct} правильных";
+        }
+    }
+    public string FocusInsightText
+    {
+        get
+        {
+            var trend = AttemptTrend;
+            var attempts = trend.Sum(point => point.Attempts);
+            if (attempts == 0) return "Пока нет попыток за последние 7 дней. Начни с диагностики — график заполнится реальными ответами.";
+            var correct = trend.Sum(point => point.CorrectAttempts);
+            return $"За 7 дней сохранено {attempts} попыток, из них {correct} правильных. График обновляется после каждого ответа.";
+        }
+    }
+    public string AchievementSummary => Achievements.FirstOrDefault() is { } achievement
+        ? $"{achievement.Title} · +{achievement.XpAwarded} XP"
+        : "Первое достижение появится после первого сохранённого результата.";
     public string ContinueTopicTitle => Snapshot?.ContinueTopicTitle ?? "Выбери тему после диагностики";
     public string MissionCountText => Snapshot is null ? string.Empty : $"Миссий на сегодня: {Snapshot.TodayMissions.Count}";
     public string WeakTopicCountText => Snapshot is null ? string.Empty : $"Тем для повторения: {Snapshot.WeakTopics.Count}";
@@ -99,6 +152,17 @@ public sealed class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(AttemptsValue));
         OnPropertyChanged(nameof(StreakValue));
         OnPropertyChanged(nameof(ErrorsValue));
+        OnPropertyChanged(nameof(XpValue));
+        OnPropertyChanged(nameof(LevelValue));
+        OnPropertyChanged(nameof(Achievements));
+        OnPropertyChanged(nameof(AttemptTrend));
+        OnPropertyChanged(nameof(HasAchievements));
+        OnPropertyChanged(nameof(HasAttemptData));
+        OnPropertyChanged(nameof(DailyProgress));
+        OnPropertyChanged(nameof(DailyProgressText));
+        OnPropertyChanged(nameof(AttemptSummaryText));
+        OnPropertyChanged(nameof(FocusInsightText));
+        OnPropertyChanged(nameof(AchievementSummary));
         OnPropertyChanged(nameof(ContinueTopicTitle));
         OnPropertyChanged(nameof(MissionCountText));
         OnPropertyChanged(nameof(WeakTopicCountText));
@@ -110,6 +174,18 @@ public sealed class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasUpcomingReviews));
         OnPropertyChanged(nameof(HasRecentExams));
         OnPropertyChanged(nameof(HasNextBoss));
+    }
+
+    private IReadOnlyList<DashboardTrendPoint> BuildAttemptTrend()
+    {
+        if (Snapshot is not { } snapshot) return Array.Empty<DashboardTrendPoint>();
+        var start = snapshot.CurrentDate.Date.AddDays(-6);
+        return Enumerable.Range(0, 7).Select(offset =>
+        {
+            var date = start.AddDays(offset);
+            var attempts = snapshot.RecentAttempts.Where(attempt => attempt.CreatedUtc.Date == date).ToArray();
+            return new DashboardTrendPoint(date.ToString("dd.MM"), date, attempts.Length, attempts.Count(attempt => attempt.IsCorrect));
+        }).ToArray();
     }
 
     private async Task StartAsync()
