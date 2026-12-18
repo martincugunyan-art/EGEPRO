@@ -213,6 +213,48 @@ public sealed class LearningFlowTests
     }
 
     [Fact]
+    public async Task ExamEnforcesOwnershipCompletedStateAndDeadline()
+    {
+        await using var fixture = new SqliteTestFixture();
+        await fixture.InitializeAsync();
+        var service = new ExamService(fixture.Catalog, new AnswerGrader(), fixture.UnitOfWork, fixture.Clock,
+            new InMemoryScoreConversionProvider(), new ExamImportService(fixture.UnitOfWork));
+        var variant = service.CreateTrainingVariant(SubjectId.Mathematics, 2026);
+        await Assert.ThrowsAsync<KeyNotFoundException>(() => service.StartAsync(Guid.NewGuid(), variant));
+        var session = await service.StartAsync(fixture.Profile.Id, variant);
+        var first = session.CurrentTask!;
+        var foreignSession = new ExamSession
+        {
+            ProfileId = Guid.NewGuid(),
+            AttemptId = session.AttemptId,
+            Variant = variant,
+            StartedUtc = session.StartedUtc
+        };
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.SaveAnswerAsync(foreignSession, first.Id, "foreign"));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => service.FinishAsync(foreignSession));
+        var untouched = await fixture.UnitOfWork.Repository<ExamAttempt>().GetByIdAsync(session.AttemptId);
+        Assert.Equal("{}", untouched!.AnswersJson);
+        Assert.Null(untouched.CompletedUtc);
+        Assert.False(foreignSession.IsCompleted);
+
+        fixture.Clock.Advance(TimeSpan.FromSeconds(variant.TimeLimitSeconds + 1));
+        Assert.Equal(0, session.RemainingSeconds(fixture.Clock.UtcNow));
+        await service.SaveAnswerAsync(session, first.Id, first.CorrectAnswer);
+        await service.FinishAsync(session);
+        Assert.True(session.IsCompleted);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.SaveAnswerAsync(session, first.Id, "changed after completion"));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => service.FinishAsync(session));
+        var saved = await fixture.UnitOfWork.Repository<ExamAttempt>().GetByIdAsync(session.AttemptId);
+        Assert.Contains(first.Id, saved!.AnswersJson);
+        Assert.DoesNotContain("changed after completion", saved.AnswersJson);
+        Assert.NotNull(saved.CompletedUtc);
+        Assert.Single(await fixture.UnitOfWork.Repository<ExamAttempt>().GetAllAsync());
+    }
+
+    [Fact]
     public async Task PredictorWarnsUntilThreeScoredExamsExist()
     {
         await using var fixture = new SqliteTestFixture();

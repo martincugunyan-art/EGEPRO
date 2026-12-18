@@ -50,6 +50,8 @@ public sealed class ExamService
     public async Task<ExamSession> StartAsync(Guid profileId, ExamVariant variant, CancellationToken cancellationToken = default)
     {
         if (variant.Tasks.Count == 0) throw new ArgumentException("Exam variant has no tasks.", nameof(variant));
+        _ = await _unitOfWork.Repository<UserProfile>().GetByIdAsync(profileId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Profile {profileId} was not found.");
         var attempt = new ExamAttempt
         {
             ProfileId = profileId,
@@ -77,10 +79,11 @@ public sealed class ExamService
 
     public async Task SaveAnswerAsync(ExamSession session, string taskId, string? answer, CancellationToken cancellationToken = default)
     {
+        if (session.IsCompleted) throw new InvalidOperationException("Exam is already completed.");
         if (!session.Variant.Tasks.Any(task => task.Id == taskId)) throw new KeyNotFoundException(taskId);
+        var attempt = await GetOwnedAttemptAsync(session, cancellationToken);
+        if (attempt.CompletedUtc.HasValue) throw new InvalidOperationException("Exam attempt is already completed.");
         session.Answers[taskId] = answer ?? string.Empty;
-        var attempt = await _unitOfWork.Repository<ExamAttempt>().GetByIdAsync(session.AttemptId, cancellationToken)
-            ?? throw new KeyNotFoundException("Exam attempt was not found.");
         attempt.AnswersJson = JsonSerializer.Serialize(session.Answers);
         attempt.DurationSeconds = (int)Math.Clamp((_clock.UtcNow - session.StartedUtc).TotalSeconds, 0, int.MaxValue);
         await _unitOfWork.Repository<ExamAttempt>().UpdateAsync(attempt, cancellationToken);
@@ -90,7 +93,8 @@ public sealed class ExamService
     public async Task<ExamCompletionResult> FinishAsync(ExamSession session, CancellationToken cancellationToken = default)
     {
         if (session.IsCompleted) throw new InvalidOperationException("Exam is already completed.");
-        session.IsCompleted = true;
+        var attempt = await GetOwnedAttemptAsync(session, cancellationToken);
+        if (attempt.CompletedUtc.HasValue) throw new InvalidOperationException("Exam attempt is already completed.");
         var results = new List<ExamQuestionResult>();
         foreach (var task in session.Variant.Tasks)
         {
@@ -105,8 +109,6 @@ public sealed class ExamService
         var maxPrimary = results.Sum(result => result.MaxPoints);
         var conversion = session.Variant.IsOfficial ? _conversions.Get(session.Variant.SubjectId, session.Variant.Material.Year) : null;
         var testScore = conversion?.Convert(primary);
-        var attempt = await _unitOfWork.Repository<ExamAttempt>().GetByIdAsync(session.AttemptId, cancellationToken)
-            ?? throw new KeyNotFoundException("Exam attempt was not found.");
         attempt.CompletedUtc = _clock.UtcNow;
         attempt.DurationSeconds = (int)Math.Clamp((_clock.UtcNow - session.StartedUtc).TotalSeconds, 0, int.MaxValue);
         attempt.PrimaryScore = primary;
@@ -115,6 +117,7 @@ public sealed class ExamService
         attempt.ResultsJson = JsonSerializer.Serialize(results);
         await _unitOfWork.Repository<ExamAttempt>().UpdateAsync(attempt, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        session.IsCompleted = true;
         var warning = !session.Variant.IsOfficial
             ? "Это авторский/импортированный тренировочный вариант, не официальная демоверсия. Тестовый балл не вычисляется без подходящей официальной таблицы."
             : testScore is null
@@ -122,5 +125,14 @@ public sealed class ExamService
                 : "Развёрнутые ответы требуют проверки по критериям; итог не является гарантированной экспертной оценкой.";
         return new ExamCompletionResult(session.AttemptId, primary, maxPrimary, testScore,
             session.Answers.Values.Count(value => !string.IsNullOrWhiteSpace(value)), session.Variant.Tasks.Count, results, warning);
+    }
+
+    private async Task<ExamAttempt> GetOwnedAttemptAsync(ExamSession session, CancellationToken cancellationToken)
+    {
+        var attempt = await _unitOfWork.Repository<ExamAttempt>().GetByIdAsync(session.AttemptId, cancellationToken)
+            ?? throw new KeyNotFoundException("Exam attempt was not found.");
+        if (attempt.ProfileId != session.ProfileId)
+            throw new UnauthorizedAccessException("The exam attempt belongs to another profile.");
+        return attempt;
     }
 }
