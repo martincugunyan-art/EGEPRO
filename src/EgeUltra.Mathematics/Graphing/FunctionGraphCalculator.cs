@@ -56,7 +56,8 @@ public sealed class FunctionGraphCalculator
         {
             var x = minX + index * step;
             var current = Derivative(expression, x);
-            if (double.IsFinite(previous) && double.IsFinite(current) && previous * current < 0)
+            var crossesZero = previous < 0 && current >= 0 || previous > 0 && current <= 0;
+            if (double.IsFinite(previous) && double.IsFinite(current) && crossesZero)
             {
                 var root = BisectDerivative(expression, previousX, x);
                 var y = function.Evaluate(root);

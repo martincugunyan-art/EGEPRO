@@ -20,7 +20,14 @@ public sealed class EfRepository<T> : IRepository<T> where T : class, IEntity
 
     public Task UpdateAsync(T entity, CancellationToken cancellationToken = default)
     {
-        _context.Set<T>().Update(entity);
+        var entry = _context.Entry(entity);
+        if (entry.State == EntityState.Detached)
+            _context.Set<T>().Update(entity);
+        else if (entry.State is EntityState.Unchanged or EntityState.Modified)
+            entry.State = EntityState.Modified;
+
+        // Update must not turn a newly added entity with a client-generated key into
+        // an UPDATE. Doing so makes SaveChanges expect a row that does not exist yet.
         return Task.CompletedTask;
     }
 
