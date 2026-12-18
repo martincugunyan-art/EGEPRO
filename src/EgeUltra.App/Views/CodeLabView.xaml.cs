@@ -20,5 +20,5 @@ public partial class CodeLabView : UserControl
     }
     private void OnVmPropertyChanged(object? sender, PropertyChangedEventArgs args) { if (args.PropertyName == nameof(CodeLabViewModel.Code) && sender is CodeLabViewModel vm) SetEditorText(vm.Code); }
     private void SetEditorText(string text) { _updating = true; Editor.Text = text; _updating = false; }
-    private void OnEditorTextChanged(object sender, System.EventArgs args) { if (!_updating && DataContext is CodeLabViewModel vm) vm.Code = Editor.Text; }
+    private void OnEditorTextChanged(object? sender, System.EventArgs args) { if (!_updating && DataContext is CodeLabViewModel vm) vm.Code = Editor.Text; }
 }

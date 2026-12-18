@@ -33,7 +33,10 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
             new NavigationItem("AiTutor", "AI Tutor", "✦", "ПЛАНИРОВАНИЕ"),
             new NavigationItem("Settings", "Настройки", "⚙", "СИСТЕМА")
         };
-        NavigateCommand = new RelayCommand<string>(key => _ = RunSafeAsync(() => NavigateAsync(key)));
+        NavigateCommand = new RelayCommand<string>(key =>
+        {
+            if (!string.IsNullOrWhiteSpace(key)) _ = RunSafeAsync(() => NavigateAsync(key));
+        });
     }
 
     public IReadOnlyList<NavigationItem> NavigationItems { get; }

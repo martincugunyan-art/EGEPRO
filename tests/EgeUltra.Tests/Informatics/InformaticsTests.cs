@@ -22,7 +22,7 @@ public sealed class InformaticsTests
         var generator = new TruthTableGenerator();
         var rows = generator.Generate("A and not B");
         Assert.Equal(4, rows.Count);
-        Assert.Single(rows.Where(row => row.Result));
+        Assert.Single(rows, row => row.Result);
         Assert.True(generator.Evaluate("A -> B", new Dictionary<string, bool> { ["A"] = false, ["B"] = false }));
         Assert.False(generator.Evaluate("A -> B", new Dictionary<string, bool> { ["A"] = true, ["B"] = false }));
     }
