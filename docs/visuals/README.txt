@@ -1,5 +1,5 @@
 EGE 80+ ULTRA — live WPF visual capture
-Generated on: 2026-12-18T23:19:09.3676369Z
+Generated on: 2026-12-18T23:24:24.7056421Z
 Window: 1200 x 788 DIP; PNG encoded at 96 DPI.
 
 These PNG files are RenderTargetBitmap renders of the actual running WPF MainWindow,
