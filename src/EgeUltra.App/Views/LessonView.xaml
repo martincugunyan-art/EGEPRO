@@ -27,6 +27,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Button Content="Режим до самостоятельного решения" Command="{Binding ToggleTeachModeCommand}" />
+                <Button Content="{Binding ProgramModeButtonText}" Command="{Binding ToggleProgramModeCommand}" Style="{StaticResource SoftButton}" />
                 <Button Content="Книга ошибок" Command="{Binding OpenErrorsCommand}" />
             </WrapPanel>
 
@@ -117,6 +118,11 @@
                             <TextBlock Text="{Binding MaterialStatusText}" Style="{StaticResource CaptionText}"
                                        Foreground="{DynamicResource AccentSecondary}" TextWrapping="Wrap" Margin="0,0,0,10" />
                             <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="17" LineHeight="25" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding CurrentTask.Choices}" Margin="0,10,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding .}" TextWrapping="Wrap" Margin="0,3" Foreground="{DynamicResource AccentSecondary}" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="104"
                                      AcceptsReturn="True" TextWrapping="Wrap" Margin="0,14,0,4"
                                      ToolTip="Введи ответ; он сохранится после проверки" />

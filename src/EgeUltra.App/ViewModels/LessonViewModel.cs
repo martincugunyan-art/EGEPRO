@@ -31,6 +31,7 @@ public sealed class LessonViewModel : ViewModelBase
     private int _hintsUsed;
     private int _revision;
     private bool _teachUntilSolved = true;
+    private bool _mainProgramOnly = true;
 
     public LessonViewModel(
         IContentCatalog catalog,
@@ -63,9 +64,10 @@ public sealed class LessonViewModel : ViewModelBase
         {
             TeachUntilSolved = !TeachUntilSolved;
             StatusMessage = TeachUntilSolved
-                ? "Режим включён: нерешённое задание нельзя пропустить кнопкой «Следующее»."
+                ? "Режим включён: нерешённое задание нельзя пропустить кнопкой «Следующее» или «Похожее задание»."
                 : "Свободная практика: можно перейти к другому заданию.";
         });
+        ToggleProgramModeCommand = new RelayCommand(() => _ = RunSafeAsync(ToggleProgramModeAsync));
         OpenErrorsCommand = SafeCommand(() => _navigation.NavigateAsync("Errors"));
     }
 
@@ -85,14 +87,16 @@ public sealed class LessonViewModel : ViewModelBase
         get => _teachUntilSolved;
         set { if (SetProperty(ref _teachUntilSolved, value)) OnPropertyChanged(nameof(ModeText)); }
     }
-    public string ModeText => TeachUntilSolved ? "УЧИ МЕНЯ, ПОКА Я НЕ СМОГУ РЕШИТЬ САМ: включён" : "Свободная практика";
-    public string ProgressText => Topic is null ? string.Empty : $"Решено в этой сессии: {_solvedTasks.Count}/{ _catalog.GetTasks(Topic.Id).Count}";
+    public bool MainProgramOnly { get => _mainProgramOnly; private set { if (SetProperty(ref _mainProgramOnly, value)) { OnPropertyChanged(nameof(ModeText)); OnPropertyChanged(nameof(ProgramModeButtonText)); } } }
+    public string ProgramModeButtonText => MainProgramOnly ? "Фундамент и диагностика" : "Вернуться в основную программу";
+    public string ModeText => $"{(MainProgramOnly ? "ОСНОВНАЯ ПРОГРАММА · Advanced/Exam" : "ФУНДАМЕНТ И ДИАГНОСТИКА · все уровни")} · {(TeachUntilSolved ? "учи, пока не решу" : "свободная практика")}";
+    public string ProgressText => Topic is null ? string.Empty : $"Решено в этой сессии: {_solvedTasks.Count}/{GetLessonTasks(Topic.Id).Count}";
     public string TaskPositionText
     {
         get
         {
             if (Topic is null || CurrentTask is null) return string.Empty;
-            var tasks = _catalog.GetTasks(Topic.Id);
+            var tasks = GetLessonTasks(Topic.Id);
             var index = tasks.ToList().FindIndex(task => task.Id == CurrentTask.Id);
             return $"Задание {(index < 0 ? 0 : index + 1)} из {tasks.Count} · {DifficultyText(CurrentTask.Difficulty)}";
         }
@@ -117,6 +121,7 @@ public sealed class LessonViewModel : ViewModelBase
     public RelayCommand SimilarTaskCommand { get; }
     public RelayCommand CheckUnderstandingCommand { get; }
     public RelayCommand ToggleTeachModeCommand { get; }
+    public RelayCommand ToggleProgramModeCommand { get; }
     public AsyncRelayCommand OpenErrorsCommand { get; }
 
     public override async Task OnNavigatedAsync(object? parameter, CancellationToken cancellationToken = default) => await RunSafeAsync(async () =>
@@ -149,17 +154,19 @@ public sealed class LessonViewModel : ViewModelBase
         var progress = await GetProgressAsync(cancellationToken);
         SelectedSubject = subject;
         TopicItems = _access.GetTopics(subject, _main.ProfileId, progress);
-        var first = TopicItems.FirstOrDefault(item => item.IsUnlocked);
+        var first = TopicItems.FirstOrDefault(item => item.IsUnlocked && GetLessonTasks(item.Topic.Id).Count > 0);
         if (first is not null)
         {
             await SelectTopicAsync(first.Topic, null, cancellationToken, progress: progress);
             return;
         }
         ClearLesson();
-        StatusMessage = "Для этого предмета пока нет доступной темы. Проверь связи курса.";
+        StatusMessage = MainProgramOnly
+            ? "Пока нет открытого комплексного модуля. Пройди диагностику или включи «Фундамент и диагностика», чтобы подготовить prerequisites."
+            : "Для этого предмета пока нет доступной темы. Проверь связи курса.";
     }
 
-    private async Task SelectTopicAsync(
+    internal async Task SelectTopicAsync(
         LearningTopic? topic,
         string? taskId = null,
         CancellationToken cancellationToken = default,
@@ -184,11 +191,18 @@ public sealed class LessonViewModel : ViewModelBase
         Topic = topic;
         _solvedTasks.Clear(); _revision = 0; HintsUsed = 0; Hint = string.Empty; Feedback = string.Empty; Answer = string.Empty;
         Explain(ExplanationStyle.Simple);
-        var tasks = _catalog.GetTasks(topic.Id);
+        var tasks = allowLocked && taskId is not null ? _catalog.GetTasks(topic.Id) : GetLessonTasks(topic.Id);
         CurrentTask = tasks.FirstOrDefault(task => task.Id == taskId) ?? tasks.FirstOrDefault();
         _stopwatch.Restart();
         NotifyTaskProperties();
-        if (allowLocked) StatusMessage = "Открыто повторение сохранённой ошибки; обычный доступ к теме по-прежнему проверяется.";
+        if (CurrentTask is null)
+        {
+            Feedback = MainProgramOnly
+                ? "В основной программе для этой темы пока нет комплексного модуля. Включи «Фундамент и диагностика» или выбери другую тему."
+                : "Для этой темы пока нет заданий.";
+            StatusMessage = Feedback;
+        }
+        else if (allowLocked) StatusMessage = "Открыто повторение сохранённой ошибки; обычный доступ к теме по-прежнему проверяется.";
         await Task.CompletedTask;
     }
 
@@ -266,10 +280,18 @@ public sealed class LessonViewModel : ViewModelBase
         }
     }
 
-    private async Task NextTaskAsync()
+    private async Task ToggleProgramModeAsync()
+    {
+        MainProgramOnly = !MainProgramOnly;
+        await SelectSubjectAsync(SelectedSubject);
+        if (CurrentTask is not null)
+            StatusMessage = MainProgramOnly ? "Открыта основная программа: только комплексные задания Advanced/Exam." : "Открыты фундамент и диагностика: доступны задания всех уровней.";
+    }
+
+    internal async Task NextTaskAsync()
     {
         if (Topic is null) return;
-        var tasks = _catalog.GetTasks(Topic.Id);
+        var tasks = GetLessonTasks(Topic.Id);
         if (TeachUntilSolved && CurrentTask is not null && !_solvedTasks.Contains(CurrentTask.Id))
         {
             Feedback = "Сначала реши текущее задание. В свободной практике его можно пропустить.";
@@ -284,15 +306,24 @@ public sealed class LessonViewModel : ViewModelBase
         await Task.CompletedTask;
     }
 
-    private async Task SimilarTaskAsync()
+    internal async Task SimilarTaskAsync()
     {
         if (Topic is null || CurrentTask is null) return;
-        var tasks = _catalog.GetTasks(Topic.Id);
+        if (TeachUntilSolved && !_solvedTasks.Contains(CurrentTask.Id))
+        {
+            Feedback = "Сначала реши текущее задание: «Похожее задание» тоже не позволяет пропустить его в режиме «пока не решу».";
+            ExplainDifferently();
+            return;
+        }
+        var tasks = GetLessonTasks(Topic.Id);
         var next = tasks.Where(task => task.Id != CurrentTask.Id).OrderBy(task => Math.Abs((int)task.Difficulty - (int)CurrentTask.Difficulty)).FirstOrDefault() ?? CurrentTask;
         SetTask(next);
         Feedback = "Похожее задание. Сначала выбери метод, потом вычисляй.";
         await Task.CompletedTask;
     }
+
+    internal IReadOnlyList<LearningTask> GetLessonTasks(string topicId) =>
+        MainProgramOnly ? _catalog.GetMainProgramTasks(topicId) : _catalog.GetTasks(topicId);
 
     private void SetTask(LearningTask task)
     {
@@ -308,6 +339,7 @@ public sealed class LessonViewModel : ViewModelBase
         OnPropertyChanged(nameof(ModeText));
         OnPropertyChanged(nameof(TaskPositionText));
         OnPropertyChanged(nameof(MaterialStatusText));
+        OnPropertyChanged(nameof(ProgramModeButtonText));
     }
 
     private void CheckUnderstanding()

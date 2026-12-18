@@ -63,6 +63,7 @@ public sealed class ParameterizedTaskGenerator
             XpReward = Xp(difficulty),
             EstimatedSeconds = Seconds(difficulty),
             ScoreWeight = Score(difficulty),
+            IsMainProgram = BelongsToMainProgram(topic.Id, difficulty, spec.Steps),
             MaterialOrigin = material.Origin,
             MaterialSource = material.Source,
             Metadata = material
@@ -307,6 +308,10 @@ public sealed class ParameterizedTaskGenerator
         new(Difficulty.Exam, "В тексте о ремонте выбери сочетание: «___ срок ремонта».", "гарантийный", "гарантированный", "Срок связан с гарантией.", "Правильно: гарантийный срок; гарантированный результат."),
         new(Difficulty.Exam, "В объявлении спортивного зала выбери слово: «___ на три месяца».", "абонемент", "абонент", "Абонемент — документ или право посещения; абонент — пользователь связи.", "Правильно: абонемент на три месяца.")
     };
+
+    private static bool BelongsToMainProgram(string topicId, Difficulty difficulty, IReadOnlyCollection<string> steps) =>
+        difficulty == Difficulty.Exam && steps.Count >= 3 &&
+        topicId is "math-percent" or "math-equations" or "info-number" or "info-loops";
 
     private static Random RandomFor(LearningTopic topic, Difficulty difficulty, int variant) =>
         new(StableHash(topic.Id) + variant * 1009 + (int)difficulty * 7919);

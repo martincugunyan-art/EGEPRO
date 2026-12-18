@@ -28,14 +28,15 @@ public sealed class ExamService
     {
         if (variantNumber < 1) throw new ArgumentOutOfRangeException(nameof(variantNumber));
         var subject = _catalog.GetSubject(subjectId);
-        var ordered = subject.Tasks.OrderBy(task => _catalog.FindTopic(task.TopicId)?.Order ?? int.MaxValue)
+        var ordered = subject.MainProgramTasks.OrderBy(task => _catalog.FindTopic(task.TopicId)?.Order ?? int.MaxValue)
             .ThenBy(task => task.Difficulty).ThenBy(task => task.Id, StringComparer.Ordinal).ToArray();
         var automatic = ordered.Where(task => !task.RequiresHumanReview).ToArray();
         var extended = ordered.Where(task => task.RequiresHumanReview).ToArray();
-        var offset = automatic.Length == 0 ? 0 : ((variantNumber - 1) * 3) % automatic.Length;
+        if (automatic.Length < 10 || extended.Length < 2)
+            throw new InvalidOperationException($"Subject {subjectId} does not have a complete advanced main-program variant.");
+        var offset = ((variantNumber - 1) * 3) % automatic.Length;
         var selected = automatic.Skip(offset).Take(10).Concat(automatic.Take(Math.Max(0, 10 - automatic.Skip(offset).Take(10).Count()))).Take(10)
             .Concat(extended.Take(2)).ToArray();
-        if (selected.Length < 5) selected = ordered.Take(Math.Min(12, ordered.Length)).ToArray();
         return new ExamVariant
         {
             Id = $"authored-{subjectId}-{year}-{variantNumber}",

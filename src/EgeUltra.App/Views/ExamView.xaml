@@ -121,6 +121,11 @@
 
                         <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="18" LineHeight="28" TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding CurrentTask.Choices}" Margin="0,10,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding .}" TextWrapping="Wrap" Margin="0,3" Foreground="{DynamicResource AccentSecondary}" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <TextBlock Text="Твой ответ" Style="{StaticResource HeadingText}" Margin="0,18,0,6" />
                             <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="140"
                                      AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"

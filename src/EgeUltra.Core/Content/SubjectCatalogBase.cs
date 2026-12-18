@@ -12,6 +12,7 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
     public abstract SubjectDescriptor Subject { get; }
     public IReadOnlyList<LearningTopic> Topics => _topics;
     public IReadOnlyList<LearningTask> Tasks => _tasks;
+    public IReadOnlyList<LearningTask> MainProgramTasks => _tasks.Where(task => task.IsMainProgram).ToArray();
     public IReadOnlyList<BossDefinition> Bosses => _bosses;
     public MaterialMetadata Material { get; protected set; } = MaterialMetadata.Authored(DateTime.UtcNow.Year);
 
@@ -56,7 +57,7 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
     protected LearningTask MakeTask(string id, string topicId, string prompt, string correctAnswer,
         Difficulty difficulty, string hint, string explanation, AnswerKind answerKind = AnswerKind.Text,
         string[]? acceptedAnswers = null, string[]? choices = null, string[]? solutionSteps = null,
-        int xpReward = 10, int estimatedSeconds = 120) => new()
+        int xpReward = 10, int estimatedSeconds = 120, bool mainProgram = false, int scoreWeight = 1) => new()
     {
         Id = id,
         TopicId = topicId,
@@ -72,6 +73,8 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
         SolutionSteps = solutionSteps ?? Array.Empty<string>(),
         XpReward = xpReward,
         EstimatedSeconds = estimatedSeconds,
+        ScoreWeight = scoreWeight,
+        IsMainProgram = mainProgram,
         MaterialOrigin = Material.Origin,
         MaterialSource = Material.Source,
         Metadata = Material
@@ -107,7 +110,13 @@ public abstract class SubjectCatalogBase : ISubjectCatalog
             if (task.Metadata.Year is < 2000 or > 2100 || string.IsNullOrWhiteSpace(task.Metadata.Source) ||
                 string.IsNullOrWhiteSpace(task.Metadata.SpecificationVersion))
                 throw new InvalidOperationException($"Task {task.Id} has incomplete material metadata.");
+            if (task.IsMainProgram && (task.Difficulty is not (Difficulty.Advanced or Difficulty.Exam) ||
+                task.SolutionSteps.Count < 3 || task.EstimatedSeconds < 180 || task.ScoreWeight < 2))
+                throw new InvalidOperationException($"Main-program task {task.Id} lacks advanced difficulty, detailed steps, time or score weight.");
         }
+
+        if (MainProgramTasks.Count < 12 || MainProgramTasks.Count(task => task.RequiresHumanReview) < 2)
+            throw new InvalidOperationException($"Subject {Subject.Id} needs at least 12 main-program tasks and two reviewed responses.");
 
         foreach (var boss in _bosses)
         {

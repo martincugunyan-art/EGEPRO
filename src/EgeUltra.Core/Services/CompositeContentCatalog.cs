@@ -46,6 +46,9 @@ public sealed class CompositeContentCatalog : IContentCatalog
             .ThenBy(task => task.Id, StringComparer.Ordinal)
             .ToArray();
 
+    public IReadOnlyList<LearningTask> GetMainProgramTasks(string topicId) =>
+        GetTasks(topicId).Where(task => task.IsMainProgram).ToArray();
+
     public IReadOnlyList<LearningTopic> GetTopics(SubjectId subjectId) =>
         GetSubject(subjectId).Topics.OrderBy(topic => topic.Order).ToArray();
 }

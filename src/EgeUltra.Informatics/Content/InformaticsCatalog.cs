@@ -11,6 +11,7 @@ public sealed partial class InformaticsCatalog : SubjectCatalogBase
         BuildFoundation();
         BuildProgrammingPath();
         BuildExamTopics();
+        BuildMainProgram();
         BuildBosses();
         AddParameterizedTasks();
         ValidateCatalog();
@@ -30,8 +31,9 @@ public sealed partial class InformaticsCatalog : SubjectCatalogBase
 
     private void AddLearningTask(string id, string topicId, string prompt, string answer, Difficulty difficulty,
         string hint, string explanation, AnswerKind kind = AnswerKind.Text, string[]? accepted = null,
-        string[]? choices = null, string[]? steps = null, int xp = 10, int seconds = 120) =>
-        AddTask(MakeTask(id, topicId, prompt, answer, difficulty, hint, explanation, kind, accepted, choices, steps, xp, seconds));
+        string[]? choices = null, string[]? steps = null, int xp = 10, int seconds = 120,
+        bool mainProgram = false, int scoreWeight = 1) =>
+        AddTask(MakeTask(id, topicId, prompt, answer, difficulty, hint, explanation, kind, accepted, choices, steps, xp, seconds, mainProgram, scoreWeight));
 
     private static TopicContent C(string simple, string analogy, string visual, string scientific,
         string easy, string medium, string exam, string practice, string why, string[] steps, string[] mistakes) =>
