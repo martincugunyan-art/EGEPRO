@@ -13,6 +13,7 @@ using EgeUltra.Adaptive.Services;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Exams;
 using EgeUltra.Core.Learning;
+using EgeUltra.Core.Models;
 using EgeUltra.Core.Services;
 using EgeUltra.Informatics.Algorithms;
 using EgeUltra.Informatics.Content;
@@ -35,38 +36,89 @@ namespace EgeUltra.App;
 public partial class App : Application
 {
     private ServiceProvider? _provider;
+    private string? _smokeDirectory;
 
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        var smokeTest = e.Args.Any(argument => string.Equals(argument, "--smoke-test", StringComparison.OrdinalIgnoreCase));
+        if (smokeTest) ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown;
         try
         {
-            _provider = ConfigureServices().BuildServiceProvider();
+            _provider = ConfigureServices(smokeTest).BuildServiceProvider();
             await _provider.GetRequiredService<IDatabaseInitializer>().InitializeAsync();
             var profile = await _provider.GetRequiredService<ProfileService>().GetOrCreateDefaultAsync();
             var main = _provider.GetRequiredService<MainViewModel>();
             await main.InitializeAsync(profile.Id);
-            _provider.GetRequiredService<ThemeService>().Apply(profile.Theme, profile.HighContrast);
-            MainWindow = new MainWindow { DataContext = main };
-            MainWindow.Show();
+            var themes = _provider.GetRequiredService<ThemeService>();
+            themes.Apply(profile.Theme, profile.HighContrast);
+            if (smokeTest)
+            {
+                themes.Apply(ThemeKind.Light);
+                themes.Apply(ThemeKind.HighContrast);
+                themes.Apply(profile.Theme, profile.HighContrast);
+            }
+            var window = new MainWindow { DataContext = main };
+            MainWindow = window;
+            window.Show();
+            if (smokeTest)
+            {
+                foreach (var item in main.NavigationItems)
+                {
+                    WriteSmokeLog($"RUNNING: {item.Key}");
+                    await main.NavigateAsync(item.Key);
+                    await Task.Delay(100);
+                    if (main.CurrentViewModel?.HasError == true)
+                        throw new InvalidOperationException($"{item.Key}: {main.CurrentViewModel.ErrorMessage}");
+                }
+                WriteSmokeLog($"PASS: {main.NavigationItems.Count} views, DI, SQLite and themes initialized.");
+                window.Close();
+                Shutdown(0);
+            }
         }
         catch (Exception exception)
         {
-            MessageBox.Show($"Не удалось запустить EGE 80+ ULTRA:\n{exception.Message}\n\nПроверьте права на папку локальных данных и целостность SQLite.", "EGE 80+ ULTRA", MessageBoxButton.OK, MessageBoxImage.Error);
-            Shutdown(-1);
+            if (smokeTest)
+            {
+                WriteSmokeLog("FAIL: " + exception);
+                Shutdown(-1);
+            }
+            else
+            {
+                MessageBox.Show($"Не удалось запустить EGE 80+ ULTRA:\n{exception.Message}\n\nПроверьте права на папку локальных данных и целостность SQLite.", "EGE 80+ ULTRA", MessageBoxButton.OK, MessageBoxImage.Error);
+                Shutdown(-1);
+            }
         }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _provider?.Dispose();
+        if (_smokeDirectory is not null)
+        {
+            try { Directory.Delete(_smokeDirectory, true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         base.OnExit(e);
     }
 
-    private static IServiceCollection ConfigureServices()
+    private static void WriteSmokeLog(string text)
+    {
+        var path = Environment.GetEnvironmentVariable("EGE80PLUS_SMOKE_LOG");
+        if (!string.IsNullOrWhiteSpace(path)) File.WriteAllText(path, text);
+    }
+
+    private IServiceCollection ConfigureServices(bool smokeTest)
     {
         var services = new ServiceCollection();
         var storage = new StorageOptions();
+        if (smokeTest)
+        {
+            _smokeDirectory = Path.Combine(Path.GetTempPath(), "EGE80Plus-smoke-" + Guid.NewGuid().ToString("N"));
+            storage.DatabasePath = Path.Combine(_smokeDirectory, "smoke.db");
+            storage.BackupDirectory = Path.Combine(_smokeDirectory, "Backups");
+        }
         services.AddSingleton(storage);
         services.AddSingleton(_ =>
         {
