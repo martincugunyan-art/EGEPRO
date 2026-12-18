@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Windows;
 using EgeUltra.AI;
 using EgeUltra.AI.Abstractions;

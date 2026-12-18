@@ -1,6 +1,7 @@
 using EgeUltra.AI;
 using EgeUltra.AI.Abstractions;
 using EgeUltra.App.Services;
+using System.IO;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Exams;
 using EgeUltra.Core.Models;
