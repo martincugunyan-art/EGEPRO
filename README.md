@@ -2,7 +2,7 @@
 
 Настольное приложение для подготовки к профильной математике, русскому языку и информатике. Проект предназначен для Windows и строится на **C# / .NET 8 / WPF / MVVM**, а не на браузерной оболочке.
 
-> **Текущий статус:** snapshot активной разработки, не релиз. Windows CI подтверждает Release build, **27/27 xUnit-тестов**, self-contained publish для `win-x64` и smoke-запуск опубликованного EXE: DI, SQLite, темы и навигация по 15 разделам. Артефакт `EGE80Plus-windows-x64` содержит приложение и `SHA256SUMS.txt`. Это не доказательство корректности всех пользовательских сценариев; установщик и source ZIP пока не публикуются.
+> **Текущий статус:** snapshot активной разработки, не релиз. Windows CI подтверждает Release build, **28/28 xUnit-тестов**, self-contained publish для `win-x64` и smoke-запуск опубликованного EXE: DI, SQLite, темы, навигация по 15 разделам и очистка API-ключа. Артефакт `EGE80Plus-windows-x64` содержит приложение и `SHA256SUMS.txt`. Это не доказательство корректности всех пользовательских сценариев; установщик и source ZIP пока не публикуются.
 
 ## Что заложено в исходниках
 
@@ -63,7 +63,7 @@ GitHub Actions workflow `windows.yml` выполняет restore, Release build,
 
 ## Тестирование
 
-Тесты находятся в `tests/EgeUltra.Tests`: каталоги и связи, grader, XP/повторения, human-review и владение профилем, placement, план, диагностика, боссы, exams/forecast, importer, математика, алгоритмы, Python policy, эссе и SQLite backup/JSON round-trip. На Windows runner выполнены **27 из 27 тестов**; TRX сохраняется даже при падении. Дополнительный smoke published EXE проверяет startup, DI, SQLite, три темы и открытие 15 разделов, но не заменяет ручную проверку команд, внешних API и сценариев с реальными данными.
+Тесты находятся в `tests/EgeUltra.Tests`: каталоги и связи, grader, XP/повторения, human-review и владение профилем, exam ownership/deadline, placement, план, диагностика, боссы, exams/forecast, importer, математика, алгоритмы, Python policy, эссе и SQLite backup/JSON round-trip. На Windows runner выполнены **28 из 28 тестов**; TRX сохраняется даже при падении. Дополнительный smoke published EXE проверяет startup, DI, SQLite, три темы, открытие 15 разделов и очистку `PasswordBox`/DPAPI после удаления API-ключа, но не заменяет ручную проверку команд, внешних API и сценариев с реальными данными.
 
 ## Лицензия и материалы
 
