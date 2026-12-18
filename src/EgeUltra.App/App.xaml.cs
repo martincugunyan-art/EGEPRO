@@ -1,6 +1,8 @@
 using System.IO;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 using EgeUltra.AI;
 using EgeUltra.AI.Abstractions;
 using EgeUltra.AI.Local;
@@ -8,6 +10,7 @@ using EgeUltra.AI.OpenAi;
 using EgeUltra.AI.Security;
 using EgeUltra.App.Services;
 using EgeUltra.App.ViewModels;
+using EgeUltra.App.Views;
 using EgeUltra.Adaptive.Placement;
 using EgeUltra.Adaptive.Planning;
 using EgeUltra.Adaptive.Services;
@@ -71,8 +74,9 @@ public partial class App : Application
                     await Task.Delay(100);
                     if (main.CurrentViewModel?.HasError == true)
                         throw new InvalidOperationException($"{item.Key}: {main.CurrentViewModel.ErrorMessage}");
+                    if (item.Key == "Settings") await VerifySettingsSecretClearingAsync(window);
                 }
-                WriteSmokeLog($"PASS: {main.NavigationItems.Count} views, DI, SQLite and themes initialized.");
+                WriteSmokeLog($"PASS: {main.NavigationItems.Count} views, DI, SQLite, themes and API-key clearing initialized.");
                 window.Close();
                 Shutdown(0);
             }
@@ -102,6 +106,41 @@ public partial class App : Application
             catch (UnauthorizedAccessException) { }
         }
         base.OnExit(e);
+    }
+
+    private async Task VerifySettingsSecretClearingAsync(Window window)
+    {
+        var view = FindVisualChild<SettingsView>(window)
+            ?? throw new InvalidOperationException("Settings view was not created.");
+        if (view.FindName("ApiKeyBox") is not PasswordBox box)
+            throw new InvalidOperationException("Settings PasswordBox was not found.");
+        if (view.DataContext is not SettingsViewModel viewModel)
+            throw new InvalidOperationException("Settings ViewModel was not attached.");
+        var secrets = _provider?.GetRequiredService<ISecretStore>()
+            ?? throw new InvalidOperationException("Secret store was not registered.");
+        const string secret = "smoke-test-secret";
+        secrets.Save("openai-api-key", secret);
+        box.Password = secret;
+        if (viewModel.ApiKey != secret) throw new InvalidOperationException("PasswordBox did not reach the ViewModel.");
+
+        viewModel.DeleteKeyCommand.Execute(null);
+        await Task.Delay(50);
+        if (viewModel.HasError) throw new InvalidOperationException("Settings key deletion: " + viewModel.ErrorMessage);
+        if (box.Password.Length != 0 || viewModel.ApiKey.Length != 0)
+            throw new InvalidOperationException("Deleted API key remained visible in Settings.");
+        if (secrets.TryRead("openai-api-key", out _))
+            throw new InvalidOperationException("Deleted API key remained in the secret store.");
+    }
+
+    private static T? FindVisualChild<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var index = 0; index < VisualTreeHelper.GetChildrenCount(root); index++)
+        {
+            var child = VisualTreeHelper.GetChild(root, index);
+            if (child is T match) return match;
+            if (FindVisualChild<T>(child) is { } nested) return nested;
+        }
+        return null;
     }
 
     private static void WriteSmokeLog(string text)
@@ -158,7 +197,8 @@ public partial class App : Application
         services.AddSingleton<IScoreConversionProvider, InMemoryScoreConversionProvider>();
         services.AddSingleton<ExamService>();
 
-        services.AddSingleton<ISecretStore, DpapiSecretStore>();
+        services.AddSingleton<ISecretStore>(_ => new DpapiSecretStore(
+            smokeTest ? Path.Combine(_smokeDirectory!, "Secrets") : null));
         services.AddHttpClient("ege-ai");
         services.AddSingleton<LocalTutorProvider>();
         services.AddSingleton(provider => new OpenAiCompatibleTutorProvider(

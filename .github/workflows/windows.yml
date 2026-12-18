@@ -81,7 +81,7 @@ jobs:
             throw "WPF smoke test failed; see the annotation for the application log."
           }
           Write-Host $logText
-          Write-Host "::notice::Published WPF shell passed DI, SQLite, theme and 15-view navigation smoke test."
+          Write-Host "::notice::Published WPF shell passed DI, SQLite, themes, 15-view navigation and API-key clearing smoke test."
       - name: Verify and checksum published app
         shell: pwsh
         run: |
