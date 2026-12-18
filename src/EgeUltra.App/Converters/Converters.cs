@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace EgeUltra.App.Converters;
 
@@ -25,6 +26,26 @@ public sealed class NullToVisibilityConverter : IValueConverter
 public sealed class EmptyToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value is string text && text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+public sealed class HexToBrushConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (value is not string text || string.IsNullOrWhiteSpace(text)) return Brushes.Transparent;
+        try
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(text));
+            brush.Freeze();
+            return brush;
+        }
+        catch (FormatException)
+        {
+            return Brushes.Transparent;
+        }
+    }
+
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 

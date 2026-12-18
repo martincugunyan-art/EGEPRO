@@ -22,7 +22,11 @@ public sealed record DashboardSnapshot(
     IReadOnlyList<ExamAttempt> RecentExams,
     IReadOnlyList<SubjectForecast> Forecasts,
     string? ContinueTopicId,
-    string ProgressExplanation);
+    string ProgressExplanation)
+{
+    public int TotalAttempts { get; init; }
+    public string ContinueTopicTitle { get; init; } = string.Empty;
+}
 
 public sealed class DashboardService
 {
@@ -71,6 +75,10 @@ public sealed class DashboardService
         var explanation = "Проценты рассчитаны по mastery реальных попыток по всем темам каталога; это прогресс курса, не гарантированный прогноз экзамена.";
         return new DashboardSnapshot(profile, _clock.UtcNow, days, courseProgress, readiness, subjects, missions, weak,
             errors.Where(error => error.NextReviewUtc.HasValue).OrderBy(error => error.NextReviewUtc).Take(5).ToArray(), errors.Length,
-            nextBoss, exams.Take(5).ToArray(), forecasts, continueTopic, explanation);
+            nextBoss, exams.Take(5).ToArray(), forecasts, continueTopic, explanation)
+        {
+            TotalAttempts = attempts.Length,
+            ContinueTopicTitle = _catalog.FindTopic(continueTopic)?.Title ?? continueTopic
+        };
     }
 }

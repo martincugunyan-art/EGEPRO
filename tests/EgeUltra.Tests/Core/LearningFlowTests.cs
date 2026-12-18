@@ -255,6 +255,23 @@ public sealed class LearningFlowTests
     }
 
     [Fact]
+    public async Task DashboardUsesRealAttemptsAndCatalogTopicTitle()
+    {
+        await using var fixture = new SqliteTestFixture();
+        await fixture.InitializeAsync();
+        await fixture.CreateOrchestrator().SubmitAnswerAsync(fixture.Profile.Id, "math-arithmetic-1", "18", 20, 0);
+        var service = new DashboardService(fixture.UnitOfWork, fixture.Catalog, fixture.Clock,
+            new ScorePredictor(fixture.UnitOfWork, fixture.Catalog), new PlacementEngine());
+
+        var snapshot = await service.GetAsync(fixture.Profile.Id);
+
+        Assert.Equal(1, snapshot.TotalAttempts);
+        Assert.Equal(1, snapshot.Subjects.Sum(subject => subject.Attempts));
+        Assert.False(string.IsNullOrWhiteSpace(snapshot.ContinueTopicId));
+        Assert.Equal(fixture.Catalog.FindTopic(snapshot.ContinueTopicId!)!.Title, snapshot.ContinueTopicTitle);
+    }
+
+    [Fact]
     public async Task PredictorWarnsUntilThreeScoredExamsExist()
     {
         await using var fixture = new SqliteTestFixture();
