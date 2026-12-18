@@ -16,7 +16,8 @@ public sealed record LearningSubmissionResult(
     ErrorEntry? ErrorEntry,
     string? RecommendedTopicId,
     IReadOnlyList<string> UnlockedAchievements,
-    bool RequiresHumanReview);
+    bool RequiresHumanReview,
+    int AwardedCoins = 0);
 
 public sealed class LearningOrchestrator
 {
@@ -123,7 +124,8 @@ public sealed class LearningOrchestrator
             error,
             recommendation.Id,
             xp.UnlockedAchievements.Concat(achievements).Distinct().ToArray(),
-            grade.RequiresHumanReview);
+            grade.RequiresHumanReview,
+            xp.AwardedCoins);
     }
 
     public async Task<ErrorEntry> ReviewErrorAsync(Guid profileId, Guid errorId, string? answer, int seconds, CancellationToken cancellationToken = default)

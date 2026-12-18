@@ -2,7 +2,10 @@ using EgeUltra.Core.Models;
 
 namespace EgeUltra.Core.Abstractions;
 
-public sealed record XpAwardResult(int AwardedXp, int TotalXp, int Level, bool LeveledUp, IReadOnlyList<string> UnlockedAchievements);
+public sealed record XpAwardResult(int AwardedXp, int TotalXp, int Level, bool LeveledUp, IReadOnlyList<string> UnlockedAchievements)
+{
+    public int AwardedCoins { get; init; }
+}
 
 public interface IProgressionService
 {

@@ -55,7 +55,7 @@ public sealed class SqliteTestFixture : IAsyncDisposable, IDisposable
 
     public LearningOrchestrator CreateOrchestrator()
     {
-        var progression = new ProgressionService(UnitOfWork, Clock);
+        var progression = new ProgressionService(UnitOfWork, new CoinService(Context, Clock), Clock);
         return new LearningOrchestrator(UnitOfWork, Catalog, new AnswerGrader(), progression, Clock, new ErrorClassifier(), new PlacementEngine());
     }
 

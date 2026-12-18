@@ -15,7 +15,7 @@
                     <TextBlock Text="АДАПТИВНАЯ ПОДГОТОВКА" FontSize="9" Foreground="{DynamicResource TextSecondary}" Margin="0,8,0,0" />
                 </StackPanel>
                 <Border Grid.Row="1" Style="{StaticResource Card}" Padding="14" Margin="0,0,0,12">
-                    <StackPanel><TextBlock Text="{Binding ProfileName}" FontWeight="SemiBold" FontSize="16" /><TextBlock Text="{Binding Level, StringFormat={}{0} уровень}" Style="{StaticResource SecondaryText}" /><ProgressBar Value="{Binding Xp, Mode=OneWay}" Maximum="1000" Height="6" /><TextBlock Text="{Binding Xp, StringFormat={}{0} XP}" Style="{StaticResource SecondaryText}" /></StackPanel>
+                    <StackPanel><TextBlock Text="{Binding ProfileName}" FontWeight="SemiBold" FontSize="16" /><TextBlock Text="{Binding Level, StringFormat={}{0} уровень}" Style="{StaticResource SecondaryText}" /><ProgressBar Value="{Binding Xp, Mode=OneWay}" Maximum="1000" Height="6" /><TextBlock Text="{Binding Xp, StringFormat={}{0} XP}" Style="{StaticResource SecondaryText}" /><TextBlock Text="{Binding Coins, StringFormat={}{0} монет}" Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" /><TextBlock Text="{Binding BadgeText}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" /></StackPanel>
                 </Border>
                 <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding NavigationItems}">

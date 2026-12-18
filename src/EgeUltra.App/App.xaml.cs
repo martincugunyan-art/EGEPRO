@@ -209,6 +209,8 @@ public partial class App : Application
         services.AddSingleton<ErrorClassifier>();
         services.AddSingleton<PlacementEngine>();
         services.AddSingleton<TopicAccessService>();
+        services.AddSingleton<ICoinService, CoinService>();
+        services.AddSingleton<IShopService, ShopService>();
         services.AddSingleton<ProgressionService>();
         services.AddSingleton<IProgressionService>(provider => provider.GetRequiredService<ProgressionService>());
         services.AddSingleton<LearningOrchestrator>();
@@ -257,6 +259,7 @@ public partial class App : Application
         services.AddTransient<BossViewModel>();
         services.AddTransient<ExamViewModel>();
         services.AddTransient<ProgressViewModel>();
+        services.AddTransient<ShopViewModel>();
         services.AddTransient<CodeLabViewModel>();
         services.AddTransient<MathLabViewModel>();
         services.AddTransient<EssayViewModel>();

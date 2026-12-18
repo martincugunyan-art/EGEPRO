@@ -33,7 +33,8 @@ public sealed record BossSubmissionResult(
     int RemainingSeconds,
     int AwardedXp,
     string? RecommendedTopicId,
-    string Message);
+    string Message,
+    int AwardedCoins = 0);
 
 public sealed class BossEngine
 {
@@ -104,7 +105,8 @@ public sealed class BossEngine
             return await FinishAsync(session, timedOut: false, cancellationToken);
         return new BossSubmissionResult(grade, false, false, session.Score, session.Tasks.Count,
             session.RemainingSeconds(_clock.UtcNow), learning.AwardedXp, learning.RecommendedTopicId,
-            grade.IsCorrect ? "Удар по боссу засчитан. Следующее задание." : "Есть попытка или разбор: ошибка сохранена в книгу, обучение не блокируется.");
+            grade.IsCorrect ? "Удар по боссу засчитан. Следующее задание." : "Есть попытка или разбор: ошибка сохранена в книгу, обучение не блокируется.",
+            learning.AwardedCoins);
     }
 
     public async Task<BossSubmissionResult> FinishAsync(BossSession session, bool timedOut, CancellationToken cancellationToken = default)
@@ -139,6 +141,6 @@ public sealed class BossEngine
             : passed ? "Босс побеждён! Новая тема открыта, награда начислена один раз."
             : "Босс пока не побеждён. Посмотри разбор ошибок и повтори похожие задания — продолжить обучение можно сразу.";
         return new BossSubmissionResult(new GradeResult(passed, string.Empty, message), true, passed,
-            session.Score, session.Tasks.Count, session.RemainingSeconds(_clock.UtcNow), xp.AwardedXp, recommendation, message);
+            session.Score, session.Tasks.Count, session.RemainingSeconds(_clock.UtcNow), xp.AwardedXp, recommendation, message, xp.AwardedCoins);
     }
 }

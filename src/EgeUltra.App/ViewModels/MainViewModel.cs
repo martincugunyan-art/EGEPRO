@@ -1,4 +1,5 @@
 using EgeUltra.App.Services;
+using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Models;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +12,8 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
     private readonly IServiceProvider _services;
     private ViewModelBase? _currentViewModel;
     private UserProfile? _profile;
+    private int _coins;
+    private string _equippedBadge = string.Empty;
 
     public MainViewModel(IServiceProvider services)
     {
@@ -26,6 +29,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
             new NavigationItem("Bosses", "Битвы с боссами", "♜", "ПРАКТИКА"),
             new NavigationItem("Exam", "Пробный ЕГЭ", "▣", "ПРАКТИКА"),
             new NavigationItem("Progress", "Мой прогресс", "↗", "ПРАКТИКА"),
+            new NavigationItem("Shop", "Магазин", "◇", "ПРАКТИКА"),
             new NavigationItem("CodeLab", "Python Code Lab", "</>", "ЛАБОРАТОРИИ"),
             new NavigationItem("MathLab", "3D Math Lab", "△", "ЛАБОРАТОРИИ"),
             new NavigationItem("Essay", "Редактор сочинений", "✎", "ЛАБОРАТОРИИ"),
@@ -47,6 +51,9 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
     public string ProfileName => Profile?.DisplayName ?? "Ученик";
     public int Level => Profile?.Level ?? 1;
     public int Xp => Profile?.Xp ?? 0;
+    public int Coins { get => _coins; private set => SetProperty(ref _coins, value); }
+    public string EquippedBadge { get => _equippedBadge; private set { if (SetProperty(ref _equippedBadge, value)) OnPropertyChanged(nameof(BadgeText)); } }
+    public string BadgeText => string.IsNullOrEmpty(EquippedBadge) ? "Бейдж не выбран" : $"Бейдж: {EquippedBadge}";
 
     public async Task InitializeAsync(Guid profileId, CancellationToken cancellationToken = default)
     {
@@ -55,6 +62,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         ProfileId = profileId;
         Profile = profile;
         NotifyProfileProperties();
+        await RefreshWalletAsync(cancellationToken);
         await NavigateAsync("Dashboard", null, cancellationToken);
     }
 
@@ -71,6 +79,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
             "Bosses" => _services.GetRequiredService<BossViewModel>(),
             "Exam" => _services.GetRequiredService<ExamViewModel>(),
             "Progress" => _services.GetRequiredService<ProgressViewModel>(),
+            "Shop" => _services.GetRequiredService<ShopViewModel>(),
             "CodeLab" => _services.GetRequiredService<CodeLabViewModel>(),
             "MathLab" => _services.GetRequiredService<MathLabViewModel>(),
             "Essay" => _services.GetRequiredService<EssayViewModel>(),
@@ -91,6 +100,14 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
         if (ProfileId == Guid.Empty) throw new InvalidOperationException("Profile is not initialized.");
         Profile = await _services.GetRequiredService<EgeUltra.Core.Services.ProfileService>().GetRequiredAsync(ProfileId, cancellationToken);
         NotifyProfileProperties();
+        await RefreshWalletAsync(cancellationToken);
+    }
+
+    private async Task RefreshWalletAsync(CancellationToken cancellationToken)
+    {
+        var wallet = await _services.GetRequiredService<IShopService>().GetWalletAsync(ProfileId, cancellationToken);
+        Coins = wallet.Balance;
+        EquippedBadge = wallet.EquippedBadge;
     }
 
     private void NotifyProfileProperties()

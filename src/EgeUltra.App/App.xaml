@@ -39,6 +39,7 @@
             <DataTemplate DataType="{x:Type vm:BossViewModel}"><views:BossView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ExamViewModel}"><views:ExamView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:ProgressViewModel}"><views:ProgressView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ShopViewModel}"><views:ShopView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:CodeLabViewModel}"><views:CodeLabView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:MathLabViewModel}"><views:MathLabView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:EssayViewModel}"><views:EssayView /></DataTemplate>

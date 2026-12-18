@@ -21,6 +21,9 @@ public sealed class EgeDbContext : DbContext
     public DbSet<CalendarEntry> CalendarEntries => Set<CalendarEntry>();
     public DbSet<EssayDraft> EssayDrafts => Set<EssayDraft>();
     public DbSet<AppSetting> AppSettings => Set<AppSetting>();
+    public DbSet<Wallet> Wallets => Set<Wallet>();
+    public DbSet<CoinTransaction> CoinTransactions => Set<CoinTransaction>();
+    public DbSet<ShopPurchase> ShopPurchases => Set<ShopPurchase>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -108,6 +111,27 @@ public sealed class EgeDbContext : DbContext
             entity.HasKey(value => value.Id);
             entity.HasIndex(value => new { value.ProfileId, value.Key }).IsUnique();
             entity.Property(value => value.Key).HasMaxLength(100).IsRequired();
+        });
+        modelBuilder.Entity<Wallet>(entity =>
+        {
+            entity.HasKey(value => value.Id);
+            entity.HasIndex(value => value.ProfileId).IsUnique();
+        });
+        modelBuilder.Entity<CoinTransaction>(entity =>
+        {
+            entity.HasKey(value => value.Id);
+            entity.HasIndex(value => new { value.ProfileId, value.Reason, value.SourceId }).IsUnique().HasDatabaseName("IX_CoinTransactions_Profile_Reason_Source");
+            entity.HasIndex(value => new { value.ProfileId, value.CreatedUtc }).HasDatabaseName("IX_CoinTransactions_Profile_Created");
+            entity.Property(value => value.Reason).HasMaxLength(40).IsRequired();
+            entity.Property(value => value.SourceId).HasMaxLength(120).IsRequired();
+        });
+        modelBuilder.Entity<ShopPurchase>(entity =>
+        {
+            entity.HasKey(value => value.Id);
+            entity.HasIndex(value => new { value.ProfileId, value.ItemId }).IsUnique().HasDatabaseName("IX_ShopPurchases_Profile_Item");
+            entity.HasIndex(value => new { value.ProfileId, value.PurchasedUtc }).HasDatabaseName("IX_ShopPurchases_Profile_Purchased");
+            entity.Property(value => value.ItemId).HasMaxLength(60).IsRequired();
+            entity.Property(value => value.ItemTitle).HasMaxLength(120).IsRequired();
         });
     }
 }

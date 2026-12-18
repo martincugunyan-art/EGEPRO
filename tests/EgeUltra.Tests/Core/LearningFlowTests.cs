@@ -173,7 +173,7 @@ public sealed class LearningFlowTests
         await using var fixture = new SqliteTestFixture();
         await fixture.InitializeAsync();
         var orchestrator = fixture.CreateOrchestrator();
-        var progression = new ProgressionService(fixture.UnitOfWork, fixture.Clock);
+        var progression = new ProgressionService(fixture.UnitOfWork, new EgeUltra.Storage.Services.CoinService(fixture.Context, fixture.Clock), fixture.Clock);
         var engine = new BossEngine(fixture.Catalog, new AnswerGrader(), fixture.UnitOfWork, orchestrator, progression, fixture.Clock);
         var session = engine.Start(fixture.Profile.Id, "math-boss-foundation");
         BossSubmissionResult? result = null;

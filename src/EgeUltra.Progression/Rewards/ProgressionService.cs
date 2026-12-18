@@ -7,12 +7,15 @@ namespace EgeUltra.Progression.Rewards;
 public sealed class ProgressionService : IProgressionService
 {
     private const int DailyXpCap = 500;
+    private const int DailyCoinCap = 40;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly ICoinService _coins;
     private readonly IClock _clock;
 
-    public ProgressionService(IUnitOfWork unitOfWork, IClock clock)
+    public ProgressionService(IUnitOfWork unitOfWork, ICoinService coins, IClock clock)
     {
         _unitOfWork = unitOfWork;
+        _coins = coins;
         _clock = clock;
     }
 
@@ -34,8 +37,11 @@ public sealed class ProgressionService : IProgressionService
         profile.Level = GetLevel(profile.Xp);
         await _unitOfWork.Repository<UserProfile>().UpdateAsync(profile, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var coins = award > 0 && firstCorrect && previous.All(attempt => !attempt.IsCorrect)
+            ? await _coins.AwardAsync(profileId, "task", taskId, CoinsForDifficulty(difficulty), DailyCoinCap, cancellationToken)
+            : 0;
         var unlocked = await CheckAchievementsAsync(profileId, cancellationToken);
-        return new XpAwardResult(award, profile.Xp, profile.Level, profile.Level > oldLevel, unlocked);
+        return new XpAwardResult(award, profile.Xp, profile.Level, profile.Level > oldLevel, unlocked) { AwardedCoins = coins };
     }
 
     public async Task<XpAwardResult> AwardBossAsync(Guid profileId, string bossId, int baseXp, CancellationToken cancellationToken = default)
@@ -49,8 +55,11 @@ public sealed class ProgressionService : IProgressionService
         profile.Level = GetLevel(profile.Xp);
         await _unitOfWork.Repository<UserProfile>().UpdateAsync(profile, cancellationToken);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
+        var coins = award > 0
+            ? await _coins.AwardAsync(profileId, "boss", bossId, Math.Max(1, baseXp / 10), DailyCoinCap, cancellationToken)
+            : 0;
         var unlocked = await CheckAchievementsAsync(profileId, cancellationToken);
-        return new XpAwardResult(award, profile.Xp, profile.Level, profile.Level > oldLevel, unlocked);
+        return new XpAwardResult(award, profile.Xp, profile.Level, profile.Level > oldLevel, unlocked) { AwardedCoins = coins };
     }
 
     public async Task<IReadOnlyList<string>> CheckAchievementsAsync(Guid profileId, CancellationToken cancellationToken = default)
@@ -116,6 +125,16 @@ public sealed class ProgressionService : IProgressionService
         var profile = await _unitOfWork.Repository<UserProfile>().GetByIdAsync(profileId, cancellationToken);
         return profile ?? throw new KeyNotFoundException($"Profile {profileId} was not found.");
     }
+
+    private static int CoinsForDifficulty(Difficulty difficulty) => difficulty switch
+    {
+        Difficulty.Foundation => 2,
+        Difficulty.Basic => 3,
+        Difficulty.Intermediate => 4,
+        Difficulty.Advanced => 5,
+        Difficulty.Exam => 6,
+        _ => 1
+    };
 
     private static int CalculateTaskXp(Difficulty difficulty, bool firstCorrect, IReadOnlyCollection<TaskAttempt> previous, int todayAttempts, int earnedToday)
     {

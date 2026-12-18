@@ -61,7 +61,7 @@ public sealed class DataPortabilityService
         var package = new BackupPackage
         {
             ExportedUtc = DateTime.UtcNow,
-            SchemaVersion = 2,
+            SchemaVersion = 3,
             Profiles = await _context.Profiles.ToListAsync(cancellationToken),
             Progress = await _context.TopicProgress.ToListAsync(cancellationToken),
             Attempts = await _context.TaskAttempts.ToListAsync(cancellationToken),
@@ -73,7 +73,11 @@ public sealed class DataPortabilityService
             Achievements = await _context.Achievements.ToListAsync(cancellationToken),
             ExamAttempts = await _context.ExamAttempts.ToListAsync(cancellationToken),
             CalendarEntries = await _context.CalendarEntries.ToListAsync(cancellationToken),
-            EssayDrafts = await _context.EssayDrafts.ToListAsync(cancellationToken)
+            EssayDrafts = await _context.EssayDrafts.ToListAsync(cancellationToken),
+            Wallets = await _context.Wallets.ToListAsync(cancellationToken),
+            CoinTransactions = await _context.CoinTransactions.ToListAsync(cancellationToken),
+            ShopPurchases = await _context.ShopPurchases.ToListAsync(cancellationToken),
+            Settings = await _context.AppSettings.ToListAsync(cancellationToken)
         };
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(destinationPath)) ?? AppContext.BaseDirectory);
         await File.WriteAllTextAsync(destinationPath, JsonSerializer.Serialize(package, JsonOptions), cancellationToken);
@@ -85,7 +89,7 @@ public sealed class DataPortabilityService
         var json = await File.ReadAllTextAsync(sourcePath, cancellationToken);
         var package = JsonSerializer.Deserialize<BackupPackage>(json, JsonOptions)
             ?? throw new InvalidDataException("The export file is empty or invalid.");
-        if (package.SchemaVersion > 2)
+        if (package.SchemaVersion > 3)
             throw new InvalidDataException("This export was created by a newer version of EGE 80+ ULTRA.");
 
         var report = new ImportReport();
@@ -102,6 +106,12 @@ public sealed class DataPortabilityService
         report.ExamAttempts = await MergeAsync(_context.ExamAttempts, package.ExamAttempts, cancellationToken);
         report.CalendarEntries = await MergeAsync(_context.CalendarEntries, package.CalendarEntries, cancellationToken);
         report.EssayDrafts = await MergeAsync(_context.EssayDrafts, package.EssayDrafts, cancellationToken);
+        report.Wallets = await MergeWalletAsync(package.Wallets, cancellationToken);
+        report.CoinTransactions = await MergeCoinTransactionsAsync(package.CoinTransactions, cancellationToken);
+        report.ShopPurchases = await MergeShopPurchasesAsync(package.ShopPurchases, cancellationToken);
+        report.Settings = await MergeSettingsAsync(package.Settings, cancellationToken);
+        await _context.SaveChangesAsync(cancellationToken);
+        report.Wallets += await ReconcileWalletsAsync(package, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return report;
@@ -118,6 +128,78 @@ public sealed class DataPortabilityService
                 await set.AddAsync(item, cancellationToken);
                 added++;
             }
+        }
+        return added;
+    }
+
+    private async Task<int> MergeWalletAsync(IEnumerable<Wallet> items, CancellationToken cancellationToken)
+    {
+        var added = 0;
+        foreach (var item in items)
+        {
+            if (_context.Wallets.Local.Any(value => value.ProfileId == item.ProfileId) || await _context.Wallets.AnyAsync(value => value.ProfileId == item.ProfileId, cancellationToken)) continue;
+            await _context.Wallets.AddAsync(item, cancellationToken);
+            added++;
+        }
+        return added;
+    }
+
+    private async Task<int> MergeCoinTransactionsAsync(IEnumerable<CoinTransaction> items, CancellationToken cancellationToken)
+    {
+        var added = 0;
+        foreach (var item in items)
+        {
+            if (_context.CoinTransactions.Local.Any(value => value.ProfileId == item.ProfileId && value.Reason == item.Reason && value.SourceId == item.SourceId) || await _context.CoinTransactions.AnyAsync(value => value.ProfileId == item.ProfileId && value.Reason == item.Reason && value.SourceId == item.SourceId, cancellationToken)) continue;
+            await _context.CoinTransactions.AddAsync(item, cancellationToken);
+            added++;
+        }
+        return added;
+    }
+
+    private async Task<int> MergeShopPurchasesAsync(IEnumerable<ShopPurchase> items, CancellationToken cancellationToken)
+    {
+        var added = 0;
+        foreach (var item in items)
+        {
+            if (_context.ShopPurchases.Local.Any(value => value.ProfileId == item.ProfileId && value.ItemId == item.ItemId) || await _context.ShopPurchases.AnyAsync(value => value.ProfileId == item.ProfileId && value.ItemId == item.ItemId, cancellationToken)) continue;
+            await _context.ShopPurchases.AddAsync(item, cancellationToken);
+            added++;
+        }
+        return added;
+    }
+
+    private async Task<int> MergeSettingsAsync(IEnumerable<AppSetting> items, CancellationToken cancellationToken)
+    {
+        var added = 0;
+        foreach (var item in items)
+        {
+            if (_context.AppSettings.Local.Any(value => value.ProfileId == item.ProfileId && value.Key == item.Key) || await _context.AppSettings.AnyAsync(value => value.ProfileId == item.ProfileId && value.Key == item.Key, cancellationToken)) continue;
+            await _context.AppSettings.AddAsync(item, cancellationToken);
+            added++;
+        }
+        return added;
+    }
+
+    private async Task<int> ReconcileWalletsAsync(BackupPackage package, CancellationToken cancellationToken)
+    {
+        var added = 0;
+        var profileIds = package.Wallets.Select(value => value.ProfileId)
+            .Concat(package.CoinTransactions.Select(value => value.ProfileId)).Distinct();
+        foreach (var profileId in profileIds)
+        {
+            var entries = await _context.CoinTransactions.Where(value => value.ProfileId == profileId).ToListAsync(cancellationToken);
+            if (entries.Count == 0) continue;
+            var wallet = await _context.Wallets.SingleOrDefaultAsync(value => value.ProfileId == profileId, cancellationToken);
+            if (wallet is null)
+            {
+                wallet = new Wallet { ProfileId = profileId };
+                await _context.Wallets.AddAsync(wallet, cancellationToken);
+                added++;
+            }
+            var balance = entries.Sum(value => value.Amount);
+            if (balance < 0) throw new InvalidDataException("The export would create a negative wallet balance.");
+            wallet.Coins = balance;
+            wallet.UpdatedUtc = package.ExportedUtc;
         }
         return added;
     }
@@ -145,6 +227,10 @@ public sealed class DataPortabilityService
         public List<ExamAttempt> ExamAttempts { get; set; } = new();
         public List<CalendarEntry> CalendarEntries { get; set; } = new();
         public List<EssayDraft> EssayDrafts { get; set; } = new();
+        public List<Wallet> Wallets { get; set; } = new();
+        public List<CoinTransaction> CoinTransactions { get; set; } = new();
+        public List<ShopPurchase> ShopPurchases { get; set; } = new();
+        public List<AppSetting> Settings { get; set; } = new();
     }
 
     public sealed record ImportReport
@@ -161,6 +247,10 @@ public sealed class DataPortabilityService
         public int ExamAttempts { get; set; }
         public int CalendarEntries { get; set; }
         public int EssayDrafts { get; set; }
-        public int Total => Profiles + Progress + Attempts + Errors + Missions + Sessions + SkillHistory + BossBattles + Achievements + ExamAttempts + CalendarEntries + EssayDrafts;
+        public int Wallets { get; set; }
+        public int CoinTransactions { get; set; }
+        public int ShopPurchases { get; set; }
+        public int Settings { get; set; }
+        public int Total => Profiles + Progress + Attempts + Errors + Missions + Sessions + SkillHistory + BossBattles + Achievements + ExamAttempts + CalendarEntries + EssayDrafts + Wallets + CoinTransactions + ShopPurchases + Settings;
     }
 }

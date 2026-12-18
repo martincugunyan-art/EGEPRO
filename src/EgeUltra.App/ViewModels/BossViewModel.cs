@@ -70,7 +70,7 @@ public sealed class BossViewModel : ViewModelBase, IDisposable
     {
         if (Session?.CurrentTask is null) return;
         var result = await _engine.SubmitAsync(Session, Answer, 30);
-        Result = result; Feedback = result.Message + "\n" + result.Grade.Feedback;
+        Result = result; Feedback = result.Message + "\n" + result.Grade.Feedback + $"\nXP: +{result.AwardedXp}. Монеты: +{result.AwardedCoins}.";
         Answer = string.Empty; RemainingSeconds = result.RemainingSeconds;
         if (result.IsCompleted) _timer.Stop();
         RaiseSessionProperties();
@@ -82,7 +82,7 @@ public sealed class BossViewModel : ViewModelBase, IDisposable
         if (Session is null) return;
         _timer.Stop();
         var result = await _engine.FinishAsync(Session, timedOut);
-        Result = result; Feedback = result.Message; RemainingSeconds = result.RemainingSeconds;
+        Result = result; Feedback = result.Message + $"\nXP: +{result.AwardedXp}. Монеты: +{result.AwardedCoins}."; RemainingSeconds = result.RemainingSeconds;
         RaiseSessionProperties();
         await _main.RefreshProfileAsync();
     }
