@@ -22,7 +22,14 @@ jobs:
       - name: Build Release
         run: dotnet build EGEPRO.sln -c Release --no-restore
       - name: Test
-        run: dotnet test tests/EgeUltra.Tests/EgeUltra.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+        run: dotnet test tests/EgeUltra.Tests/EgeUltra.Tests.csproj -c Release --no-build --logger "console;verbosity=detailed" --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+      - name: Upload test results even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EGE80Plus-test-results
+          path: TestResults/
+          if-no-files-found: ignore
       - name: Publish Windows x64
         run: dotnet publish src/EgeUltra.App/EgeUltra.App.csproj -c Release -r win-x64 --self-contained true --no-restore -o artifacts/EGE80Plus
       - uses: actions/upload-artifact@v4
