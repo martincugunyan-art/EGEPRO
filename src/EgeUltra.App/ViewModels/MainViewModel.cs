@@ -5,7 +5,17 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EgeUltra.App.ViewModels;
 
-public sealed record NavigationItem(string Key, string Title, string Icon, string Group, bool IsActive = false);
+public sealed record NavigationItem(string Key, string Title, string Icon, string Group, bool IsActive = false)
+{
+    public string ShortTitle => Key switch
+    {
+        "Dashboard" => "Обзор",
+        "Plan" => "План",
+        "Exam" => "Экзамен",
+        "Progress" => "Прогресс",
+        _ => Title
+    };
+}
 
 public sealed class MainViewModel : ViewModelBase, INavigationService
 {

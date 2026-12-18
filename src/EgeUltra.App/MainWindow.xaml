@@ -81,7 +81,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Button Style="{StaticResource TopNavButton}" Content="{Binding Title}"
+                                <Button Style="{StaticResource TopNavButton}" Content="{Binding ShortTitle}" ToolTip="{Binding Title}"
                                         Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                         CommandParameter="{Binding Key}" />
                             </DataTemplate>
