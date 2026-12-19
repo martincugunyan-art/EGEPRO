@@ -1,5 +1,5 @@
 EGE 80+ ULTRA — live WPF visual capture
-Generated on: 2026-12-19T00:46:19.7071608Z
+Generated on: 2026-12-19T00:51:17.0679341Z
 Live root render: 1440 x 960 DIP; PNG encoded at 96 DPI.
 Interactive runner bounds: 1200 x 788 DIP.
 
