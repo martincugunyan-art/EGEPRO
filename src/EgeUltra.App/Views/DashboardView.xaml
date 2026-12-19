@@ -290,18 +290,34 @@
                                                 </Style>
                                             </ProgressBar.Style>
                                         </ProgressBar>
-                                        <TextBlock Text="{Binding Attempts, StringFormat={}{0} попыток}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,9,0,0" TextWrapping="NoWrap" />
+                                        <Grid Margin="0,9,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Attempts, StringFormat={}{0} попыток}" Style="{StaticResource CaptionText}"
+                                                       VerticalAlignment="Center" TextWrapping="NoWrap" />
+                                            <Button Grid.Column="1" Style="{StaticResource PillButton}" Margin="8,0,0,0" Padding="11,5"
+                                                    FontSize="12.5"
+                                                    Command="{Binding DataContext.OpenSubjectCommand, ElementName=Root}"
+                                                    CommandParameter="{Binding}">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Открыть" FontSize="12.5" FontWeight="SemiBold"
+                                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                               TextWrapping="NoWrap" />
+                                                    <Path Data="{StaticResource IconArrowRightGeometry}" Width="12" Height="12" Stretch="Uniform"
+                                                          Margin="5,0,0,0" VerticalAlignment="Center"
+                                                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                                          StrokeThickness="1.8" Fill="Transparent" StrokeLineJoin="Round" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
                                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                                             <TextBlock Text="Далее:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
                                             <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource CaptionText}" Margin="5,0,0,0"
                                                        TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                                        ToolTip="{Binding NextTopicTitle}" />
                                         </StackPanel>
-                                        <Button Content="Открыть предмет" Style="{StaticResource PillButton}" Margin="0,12,0,0"
-                                                HorizontalAlignment="Left" Padding="13,7"
-                                                Command="{Binding DataContext.OpenSubjectCommand, ElementName=Root}"
-                                                CommandParameter="{Binding}" />
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>

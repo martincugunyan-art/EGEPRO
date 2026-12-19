@@ -28,19 +28,9 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Border Margin="6,0,6,14" Padding="0" Background="Transparent">
-                    <StackPanel Orientation="Horizontal">
-                        <Border Width="38" Height="38" CornerRadius="12" Background="{DynamicResource Accent}">
-                            <TextBlock Text="E" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource OnAccent}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Margin="10,0,0,0" VerticalAlignment="Center"
-                                    Visibility="{Binding IsNavigationExpanded, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Text="EGE 80+" FontSize="15" FontWeight="Bold" TextWrapping="NoWrap" />
-                            <TextBlock Text="ULTRA" Style="{StaticResource CaptionText}" FontSize="10" TextWrapping="NoWrap" />
-                        </StackPanel>
-                    </StackPanel>
-                </Border>
+                <TextBlock Text="НАВИГАЦИЯ" Margin="14,6,0,10" Style="{StaticResource LabelText}" FontSize="10.5"
+                           Foreground="{DynamicResource TextSecondary}" TextWrapping="NoWrap"
+                           Visibility="{Binding IsNavigationExpanded, Converter={StaticResource BoolToVisibility}}" />
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding NavigationItems}">
