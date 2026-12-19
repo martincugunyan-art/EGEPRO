@@ -318,7 +318,7 @@
                             <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="92" Margin="0"
                                      AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                                      ToolTip="Введи ответ; он сохранится после проверки" />
-                            <Button Content="Проверить ответ" Style="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}"
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}"
                                     HorizontalAlignment="Stretch" Margin="0,12,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="Проверить ответ" FontSize="13.5" FontWeight="SemiBold" TextWrapping="NoWrap"
