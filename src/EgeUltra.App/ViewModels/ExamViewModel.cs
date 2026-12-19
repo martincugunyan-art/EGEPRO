@@ -84,6 +84,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
     public string PrimaryScoreText => Result is null ? string.Empty : $"{Result.PrimaryScore} / {Result.MaxPrimaryScore}";
     public string TestScoreText => Result?.TestScore?.ToString() ?? (Result is null ? string.Empty : "Нет официальной таблицы");
     public string ResultAnsweredText => Result is null ? string.Empty : $"Отвечено: {Result.AnsweredCount} из {Result.TotalCount}";
+    public string ResultAnsweredValue => Result is null ? string.Empty : $"{Result.AnsweredCount} / {Result.TotalCount}";
     public AsyncRelayCommand StartCommand { get; }
     public RelayCommand<ImportedExamVariant> StartImportedCommand { get; }
     public AsyncRelayCommand NextCommand { get; }
@@ -240,7 +241,8 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(CurrentTask)); OnPropertyChanged(nameof(Questions)); OnPropertyChanged(nameof(ProgressText));
         OnPropertyChanged(nameof(MaterialWarning)); OnPropertyChanged(nameof(HasActiveSession)); OnPropertyChanged(nameof(ShowSetup));
         OnPropertyChanged(nameof(AnsweredCount)); OnPropertyChanged(nameof(PrimaryScoreText)); OnPropertyChanged(nameof(TestScoreText));
-        OnPropertyChanged(nameof(ResultAnsweredText)); OnPropertyChanged(nameof(ResultCorrectText));
+        OnPropertyChanged(nameof(ResultAnsweredText)); OnPropertyChanged(nameof(ResultAnsweredValue));
+        OnPropertyChanged(nameof(ResultCorrectText));
         OnPropertyChanged(nameof(ResultPendingText)); OnPropertyChanged(nameof(ReviewItems));
         OnPropertyChanged(nameof(QuestionNumberText)); OnPropertyChanged(nameof(CurrentDifficultyText));
         OnPropertyChanged(nameof(QuestionPointsText)); OnPropertyChanged(nameof(HasChoices));

@@ -451,7 +451,7 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <Border Style="{StaticResource SoftIcon}" Width="32" Height="32" CornerRadius="11">
-                                                <Path Data="{StaticResource IconTrophyGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                                <Path x:Name="AchievementIcon" Data="{StaticResource IconTrophyGeometry}" Width="16" Height="16" Stretch="Uniform"
                                                       Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
                                                       StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
@@ -462,6 +462,29 @@
                                             </StackPanel>
                                         </Grid>
                                     </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Code}" Value="first-steps">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconSparkGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="hundred-tasks">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconGridGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="week-streak">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconFlameGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="first-master">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconMedalGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="first-exam">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconCalendarGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="eighty-plus">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconFlagGeometry}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Code}" Value="error-explorer">
+                                            <Setter TargetName="AchievementIcon" Property="Data" Value="{StaticResource IconWarningGeometry}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

@@ -235,8 +235,13 @@
                     <Border Grid.Column="1" Style="{StaticResource DashboardCard}" Padding="26">
                         <Grid>
                             <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
-                                <StackPanel Margin="0,0,6,0">
+                            <Grid Grid.Row="0" Margin="0,0,6,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -266,9 +271,11 @@
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                     <TextBlock Text="ТВОЙ ОТВЕТ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Margin="0,16,0,7" />
-                                    <TextBox Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="132"
-                                             AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
-                                             ToolTip="Ответ сохраняется кнопкой или при переходе между вопросами" />
+                                </StackPanel>
+                                <TextBox Grid.Row="1" Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="120"
+                                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                         ToolTip="Ответ сохраняется кнопкой или при переходе между вопросами" />
+                                <StackPanel Grid.Row="2">
                                     <TextBlock Text="Развёрнутые ответы не получают автоматическую экспертную оценку. Можно вернуться к любому вопросу через палитру."
                                                Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,9,0,0" />
                                     <Border Style="{StaticResource InsetCard}" Padding="16" Margin="0,13,0,0"
@@ -282,7 +289,7 @@
                                     </Border>
                                     <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,10,0,0" />
                                 </StackPanel>
-                            </ScrollViewer>
+                            </Grid>
                             <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,14,0,0">
                                 <StackPanel>
                                     <TextBlock Text="Проверь ответы перед завершением" Style="{StaticResource CaptionText}"
@@ -342,7 +349,7 @@
                                 <Border Grid.Column="2" Style="{StaticResource InsetCard}" Padding="18,15">
                                     <StackPanel>
                                         <TextBlock Text="ОТВЕТЫ" Style="{StaticResource CaptionText}" />
-                                        <TextBlock Text="{Binding ResultAnsweredText}" Style="{StaticResource MetricText}" FontSize="30" Margin="0,6,0,0" />
+                                        <TextBlock Text="{Binding ResultAnsweredValue}" Style="{StaticResource MetricText}" FontSize="30" Margin="0,6,0,0" />
                                     </StackPanel>
                                 </Border>
                             </Grid>
