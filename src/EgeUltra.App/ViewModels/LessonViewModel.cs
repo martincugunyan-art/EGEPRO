@@ -109,6 +109,7 @@ public sealed class LessonViewModel : ViewModelBase
     public string ProgramModeButtonText => MainProgramOnly ? "Фундамент и диагностика" : "Вернуться в основную программу";
     public string ModeText => $"{(MainProgramOnly ? "ОСНОВНАЯ ПРОГРАММА · Advanced/Exam" : "ФУНДАМЕНТ И ДИАГНОСТИКА · все уровни")} · {(TeachUntilSolved ? "учи, пока не решу" : "свободная практика")}";
     public string ProgressText => Topic is null ? string.Empty : $"Решено в этой сессии: {_solvedTasks.Count}/{GetLessonTasks(Topic.Id).Count}";
+    public string SessionProgressValue => Topic is null ? "0/0" : $"{_solvedTasks.Count}/{GetLessonTasks(Topic.Id).Count}";
     public string TaskPositionText
     {
         get
@@ -384,6 +385,7 @@ public sealed class LessonViewModel : ViewModelBase
     private void NotifyTaskProperties()
     {
         OnPropertyChanged(nameof(ProgressText));
+        OnPropertyChanged(nameof(SessionProgressValue));
         OnPropertyChanged(nameof(ModeText));
         OnPropertyChanged(nameof(TaskPositionText));
         OnPropertyChanged(nameof(MaterialStatusText));

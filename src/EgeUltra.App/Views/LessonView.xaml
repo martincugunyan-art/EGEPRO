@@ -361,8 +361,32 @@
                                     <TextBlock Text="{Binding Feedback}" FontSize="13.5" LineHeight="22" Margin="0,6,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
                             </Border>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,12,0,0" Padding="16,13">
+                                <StackPanel>
+                                    <TextBlock Text="ТЕМА" Style="{StaticResource LabelText}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
+                                    <Grid Margin="0,9,0,0">
+                                        <TextBlock Text="Стадия" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                                        <TextBlock Text="{Binding CurrentTopicItem.StageText}" Style="{StaticResource CaptionText}"
+                                                   HorizontalAlignment="Right" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                                    </Grid>
+                                    <Grid Margin="0,6,0,0">
+                                        <TextBlock Text="Освоение" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                                        <TextBlock Text="{Binding TopicMastery, StringFormat={}{0:P0}}" Style="{StaticResource CaptionText}"
+                                                   HorizontalAlignment="Right" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                                    </Grid>
+                                    <Grid Margin="0,6,0,0">
+                                        <TextBlock Text="Сессия" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                                        <TextBlock Text="{Binding SessionProgressValue}" Style="{StaticResource CaptionText}"
+                                                   HorizontalAlignment="Right" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding CurrentTopicItem.PrerequisiteText}" Style="{StaticResource CaptionText}"
+                                               Margin="0,8,0,0" TextWrapping="Wrap"
+                                               Visibility="{Binding CurrentTopicItem.PrerequisiteText, Converter={StaticResource EmptyToVisibility}}" />
+                                </StackPanel>
+                            </Border>
                             <TextBlock Text="XP начисляется только по правилам progression. Развёрнутый ответ ждёт проверки эксперта; ошибка сохраняется для повторения."
-                                       Style="{StaticResource CaptionText}" Margin="0,12,0,2" />
+                                       Style="{StaticResource CaptionText}" Margin="0,12,0,2" TextWrapping="Wrap" />
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
