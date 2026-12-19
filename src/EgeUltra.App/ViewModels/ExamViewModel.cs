@@ -14,6 +14,13 @@ public sealed record ExamQuestionNavItem(string TaskId, int Number, bool IsAnswe
     public string StatusText => IsCurrent ? "Текущее" : IsAnswered ? "Отвечено" : "Без ответа";
 }
 
+public sealed record ExamReviewItem(int Number, ExamQuestionResult Result)
+{
+    public string NumberText => $"Задание {Number}";
+    public bool IsCorrect => Result.IsCorrect;
+    public bool NeedsHumanReview => Result.RequiresHumanReview;
+}
+
 public sealed class ExamViewModel : ViewModelBase, IDisposable
 {
     private readonly ExamService _exams;
@@ -27,6 +34,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
     private int _variantNumber = 1;
     private int _variantYear;
     private string _answer = string.Empty;
+    private string _hint = string.Empty;
     private int _remainingSeconds;
     private int _finishRunning;
     private IReadOnlyList<ImportedExamVariant> _imported = Array.Empty<ImportedExamVariant>();
@@ -45,6 +53,8 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         SaveCommand = SafeCommand(SaveCurrentAsync, () => HasActiveSession);
         FinishCommand = SafeCommand(FinishAsync, () => HasActiveSession && Volatile.Read(ref _finishRunning) == 0);
         SelectQuestionCommand = new RelayCommand<ExamQuestionNavItem>(item => _ = RunSafeAsync(() => SelectQuestionAsync(item)), item => item is not null && HasActiveSession);
+        HintCommand = new RelayCommand(() => Hint = CurrentTask?.Hint ?? string.Empty, () => HasActiveSession && !string.IsNullOrWhiteSpace(CurrentTask?.Hint));
+        PickChoiceCommand = new RelayCommand<string>(choice => { if (!string.IsNullOrWhiteSpace(choice)) Answer = choice; }, _ => HasActiveSession);
         ResetCommand = new RelayCommand(Reset, () => Session?.IsCompleted == true);
     }
 
@@ -82,6 +92,36 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
     public AsyncRelayCommand FinishCommand { get; }
     public RelayCommand<ExamQuestionNavItem> SelectQuestionCommand { get; }
     public RelayCommand ResetCommand { get; }
+    public RelayCommand HintCommand { get; }
+    public RelayCommand<string> PickChoiceCommand { get; }
+    public string Hint { get => _hint; private set { if (SetProperty(ref _hint, value)) OnPropertyChanged(nameof(HasHint)); } }
+    public bool HasHint => !string.IsNullOrWhiteSpace(Hint);
+    public bool HasChoices => CurrentTask is { Choices.Count: > 0 };
+    public string QuestionNumberText => CurrentTask is null ? string.Empty : $"Задание {Session!.CurrentIndex + 1} из {Questions.Count}";
+    public string CurrentDifficultyText => CurrentTask?.Difficulty switch
+    {
+        Difficulty.Foundation => "Фундамент",
+        Difficulty.Basic => "Базовый",
+        Difficulty.Intermediate => "Средний",
+        Difficulty.Advanced => "Повышенный",
+        Difficulty.Exam => "Экзаменационный",
+        _ => string.Empty
+    };
+    public string QuestionPointsText => CurrentTask is null ? string.Empty : $"Балл: {CurrentTask.ScoreWeight}";
+    public string TaskCountText => Questions.Count == 0 ? string.Empty : $"{AnsweredCount} из {Questions.Count} отвечено";
+    public string ResultCorrectText => Result is null ? string.Empty : $"Верно: {Result.Questions.Count(item => item.IsCorrect)} из {Result.TotalCount}";
+    public string ResultPendingText
+    {
+        get
+        {
+            if (Result is null) return string.Empty;
+            var pending = Result.Questions.Count(item => item.RequiresHumanReview);
+            return pending == 0 ? string.Empty : $"Ждут эксперта: {pending}";
+        }
+    }
+    public IReadOnlyList<ExamReviewItem> ReviewItems => Result is null
+        ? Array.Empty<ExamReviewItem>()
+        : Result.Questions.Select((item, index) => new ExamReviewItem(index + 1, item)).ToArray();
 
     public override async Task OnNavigatedAsync(object? parameter, CancellationToken cancellationToken = default) => await RunSafeAsync(async () =>
     {
@@ -108,7 +148,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         if (!HasActiveSession) return;
         await SaveCurrentAsync();
         if (Session!.CurrentIndex < Questions.Count - 1) Session.CurrentIndex++;
-        Answer = GetAnswer(); RaiseSessionProperties();
+        Answer = GetAnswer(); Hint = string.Empty; RaiseSessionProperties();
     }
 
     internal async Task PreviousAsync()
@@ -116,7 +156,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         if (!HasActiveSession) return;
         await SaveCurrentAsync();
         if (Session!.CurrentIndex > 0) Session.CurrentIndex--;
-        Answer = GetAnswer(); RaiseSessionProperties();
+        Answer = GetAnswer(); Hint = string.Empty; RaiseSessionProperties();
     }
 
     internal async Task SelectQuestionAsync(ExamQuestionNavItem? item)
@@ -125,7 +165,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         var index = Questions.ToList().FindIndex(task => task.Id == item.TaskId);
         if (index < 0) return;
         await SaveCurrentAsync();
-        Session!.CurrentIndex = index; Answer = GetAnswer(); RaiseSessionProperties();
+        Session!.CurrentIndex = index; Answer = GetAnswer(); Hint = string.Empty; RaiseSessionProperties();
     }
 
     internal async Task SaveCurrentAsync()
@@ -175,7 +215,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
     {
         Interlocked.Exchange(ref _finishRunning, 0);
         Session = session;
-        Result = null; Answer = GetAnswer(); RemainingSeconds = session.RemainingSeconds(_clock.UtcNow);
+        Result = null; Answer = GetAnswer(); Hint = string.Empty; RemainingSeconds = session.RemainingSeconds(_clock.UtcNow);
         StatusMessage = string.Empty;
         if (session.IsCompleted) _timer.Stop(); else _timer.Start();
         RaiseSessionProperties();
@@ -185,7 +225,7 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
     {
         _timer.Stop();
         Interlocked.Exchange(ref _finishRunning, 0);
-        Session = null; Result = null; Answer = string.Empty; RemainingSeconds = 0;
+        Session = null; Result = null; Answer = string.Empty; Hint = string.Empty; RemainingSeconds = 0;
         StatusMessage = string.Empty;
         RaiseSessionProperties();
     }
@@ -200,10 +240,15 @@ public sealed class ExamViewModel : ViewModelBase, IDisposable
         OnPropertyChanged(nameof(CurrentTask)); OnPropertyChanged(nameof(Questions)); OnPropertyChanged(nameof(ProgressText));
         OnPropertyChanged(nameof(MaterialWarning)); OnPropertyChanged(nameof(HasActiveSession)); OnPropertyChanged(nameof(ShowSetup));
         OnPropertyChanged(nameof(AnsweredCount)); OnPropertyChanged(nameof(PrimaryScoreText)); OnPropertyChanged(nameof(TestScoreText));
-        OnPropertyChanged(nameof(ResultAnsweredText));
+        OnPropertyChanged(nameof(ResultAnsweredText)); OnPropertyChanged(nameof(ResultCorrectText));
+        OnPropertyChanged(nameof(ResultPendingText)); OnPropertyChanged(nameof(ReviewItems));
+        OnPropertyChanged(nameof(QuestionNumberText)); OnPropertyChanged(nameof(CurrentDifficultyText));
+        OnPropertyChanged(nameof(QuestionPointsText)); OnPropertyChanged(nameof(HasChoices));
+        OnPropertyChanged(nameof(TaskCountText));
         StartCommand.RaiseCanExecuteChanged(); StartImportedCommand.RaiseCanExecuteChanged();
         NextCommand.RaiseCanExecuteChanged(); PreviousCommand.RaiseCanExecuteChanged(); SaveCommand.RaiseCanExecuteChanged();
         FinishCommand.RaiseCanExecuteChanged(); SelectQuestionCommand.RaiseCanExecuteChanged(); ResetCommand.RaiseCanExecuteChanged();
+        HintCommand.RaiseCanExecuteChanged(); PickChoiceCommand.RaiseCanExecuteChanged();
     }
 
     public void Dispose()

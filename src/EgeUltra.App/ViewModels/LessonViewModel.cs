@@ -116,7 +116,7 @@ public sealed class LessonViewModel : ViewModelBase
             if (Topic is null || CurrentTask is null) return string.Empty;
             var tasks = GetLessonTasks(Topic.Id);
             var index = tasks.ToList().FindIndex(task => task.Id == CurrentTask.Id);
-            return $"Задание {(index < 0 ? 0 : index + 1)} из {tasks.Count} · {DifficultyText(CurrentTask.Difficulty)}";
+            return $"Задание {(index < 0 ? 0 : index + 1)} из {tasks.Count}";
         }
     }
     public string MaterialStatusText => CurrentTask?.Metadata is { } metadata

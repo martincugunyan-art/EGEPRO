@@ -16,6 +16,10 @@
     <Color x:Key="BorderColor">#2E3629</Color>
     <Color x:Key="SuccessColor">#83B98A</Color>
     <Color x:Key="WarningColor">#E9A44F</Color>
+
+    <Color x:Key="WarningTextColor">#F0C078</Color>
+
+    <Color x:Key="WarningSurfaceColor">#3A2D1A</Color>
     <Color x:Key="DangerColor">#D97676</Color>
     <Color x:Key="DangerSurfaceColor">#2C1F1F</Color>
     <Color x:Key="DangerTextColor">#F0A9A9</Color>
@@ -36,6 +40,10 @@
     <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
     <SolidColorBrush x:Key="Success" Color="{StaticResource SuccessColor}" />
     <SolidColorBrush x:Key="Warning" Color="{StaticResource WarningColor}" />
+
+    <SolidColorBrush x:Key="WarningText" Color="{StaticResource WarningTextColor}" />
+
+    <SolidColorBrush x:Key="WarningSurface" Color="{StaticResource WarningSurfaceColor}" />
     <SolidColorBrush x:Key="Danger" Color="{StaticResource DangerColor}" />
     <SolidColorBrush x:Key="DangerSurface" Color="{StaticResource DangerSurfaceColor}" />
     <SolidColorBrush x:Key="DangerText" Color="{StaticResource DangerTextColor}" />

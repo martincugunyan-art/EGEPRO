@@ -11,7 +11,7 @@
             </WrapPanel>
             <TextBlock Text="{Binding EquippedText}" Style="{StaticResource SecondaryText}" />
             <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource AccentSecondary}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource Warning}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource WarningText}" TextWrapping="Wrap" />
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
