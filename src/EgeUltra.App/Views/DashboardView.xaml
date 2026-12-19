@@ -319,8 +319,8 @@
                                             </Grid.ColumnDefinitions>
                                             <TextBlock Text="Далее:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
                                             <TextBlock Grid.Column="1" Text="{Binding NextTopicTitle}" Style="{StaticResource CaptionText}"
-                                                       Margin="5,0,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
-                                                       ToolTip="{Binding NextTopicTitle}" />
+                                                       Margin="5,0,0,0" TextWrapping="Wrap" LineHeight="15" MaxHeight="31"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding NextTopicTitle}" />
                                         </Grid>
                                     </StackPanel>
                                 </Border>
