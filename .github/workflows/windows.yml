@@ -1,0 +1,184 @@
+name: Windows build and test
+
+on:
+  push:
+    branches: [main, 'arena/**']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_visuals:
+        description: Commit the captured WPF PNG files to docs/visuals on the current branch
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore EGEPRO.sln
+      - name: Build Release
+        run: dotnet build EGEPRO.sln -c Release --no-restore
+      - name: Test
+        id: test
+        run: dotnet test tests/EgeUltra.Tests/EgeUltra.Tests.csproj -c Release --no-build --logger "console;verbosity=detailed" --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+      - name: Report test results as annotations
+        if: always()
+        shell: pwsh
+        run: |
+          $total = 0
+          $passed = 0
+          $notPassed = 0
+          $files = Get-ChildItem -Path TestResults -Filter *.trx -Recurse -ErrorAction SilentlyContinue
+          foreach ($file in $files) {
+            [xml]$xml = Get-Content -LiteralPath $file.FullName -Raw
+            $results = @($xml.SelectNodes("//*[local-name()='UnitTestResult']"))
+            $total += $results.Count
+            $passed += @($results | Where-Object { $_.outcome -eq "Passed" }).Count
+            $notPassed += @($results | Where-Object { $_.outcome -ne "Passed" }).Count
+            foreach ($result in $results) {
+              if ($result.outcome -ne "Passed") {
+                $messageNode = $result.SelectSingleNode(".//*[local-name()='Message']")
+                $stackNode = $result.SelectSingleNode(".//*[local-name()='StackTrace']")
+                $message = if ($null -ne $messageNode) { $messageNode.InnerText } else { "No message" }
+                $stack = if ($null -ne $stackNode) { $stackNode.InnerText } else { "" }
+                $text = "$($result.testName): $message $stack" -replace "[\r\n]+", " "
+                Write-Host "::error::$text"
+              }
+            }
+          }
+          Write-Host "::notice::TRX test summary: total=$total; passed=$passed; not-passed=$notPassed"
+          if ($total -eq 0) { throw "No xUnit results were found in TestResults." }
+      - name: Upload test results even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EGE80Plus-test-results
+          path: TestResults/
+          if-no-files-found: ignore
+      - name: Publish Windows x64
+        run: dotnet publish src/EgeUltra.App/EgeUltra.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/EGE80Plus
+      - name: Smoke test published WPF shell
+        shell: pwsh
+        run: |
+          $exe = Join-Path $pwd "artifacts\EGE80Plus\EGE80Plus.exe"
+          $log = Join-Path $pwd "artifacts\smoke-test.log"
+          $env:EGE80PLUS_SMOKE_LOG = $log
+          $process = Start-Process -FilePath $exe -ArgumentList "--smoke-test" -PassThru
+          $timedOut = -not $process.WaitForExit(60000)
+          if ($timedOut) {
+            $process.Kill()
+            $process.WaitForExit(5000)
+          }
+          $logText = if (Test-Path $log) { Get-Content -LiteralPath $log -Raw } else { "" }
+          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:")
+          if (-not $succeeded) {
+            $detail = ($logText -replace "[\r\n]+", " ").Trim()
+            if ($detail.Length -gt 6000) { $detail = $detail.Substring(0, 6000) }
+            Write-Host "::error::WPF smoke failed; timedOut=$timedOut; exit=$($process.ExitCode); log=$detail"
+            throw "WPF smoke test failed; see the annotation for the application log."
+          }
+          Write-Host $logText
+          Write-Host "::notice::Published WPF shell passed DI, SQLite, themes, 16-view navigation and API-key clearing smoke test."
+      - name: Capture live WPF visuals
+        shell: pwsh
+        run: |
+          $exe = Join-Path $pwd "artifacts\EGE80Plus\EGE80Plus.exe"
+          $capture = Join-Path $pwd "artifacts\wpf-visuals"
+          $log = Join-Path $pwd "artifacts\wpf-capture.log"
+          New-Item -ItemType Directory -Force -Path $capture | Out-Null
+          $env:EGE80PLUS_CAPTURE_DIR = $capture
+          $env:EGE80PLUS_SMOKE_LOG = $log
+          $process = Start-Process -FilePath $exe -ArgumentList "--capture-visuals" -PassThru
+          $timedOut = -not $process.WaitForExit(180000)
+          if ($timedOut) {
+            $process.Kill()
+            $process.WaitForExit(5000)
+          }
+          $logText = if (Test-Path $log) { Get-Content -LiteralPath $log -Raw } else { "" }
+          if (Test-Path $log) { Copy-Item -LiteralPath $log -Destination (Join-Path $capture "capture.log") -Force }
+          $pngs = @(Get-ChildItem -LiteralPath $capture -Filter *.png -File)
+          $succeeded = -not $timedOut -and $process.ExitCode -eq 0 -and $logText.StartsWith("PASS:") -and $pngs.Count -eq 5
+          if (-not $succeeded) {
+            $detail = ($logText -replace "[\r\n]+", " ").Trim()
+            if ($detail.Length -gt 6000) { $detail = $detail.Substring(0, 6000) }
+            Write-Host "::error::WPF capture failed; timedOut=$timedOut; exit=$($process.ExitCode); pngs=$($pngs.Count); log=$detail"
+            throw "Live WPF visual capture failed; see the annotation and capture artifact."
+          }
+          foreach ($png in $pngs) {
+            $bytes = [IO.File]::ReadAllBytes($png.FullName)
+            $width = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 16))
+            $height = [Net.IPAddress]::NetworkToHostOrder([BitConverter]::ToInt32($bytes, 20))
+            if ($png.Length -lt 20000 -or $width -lt 1400 -or $height -lt 900) {
+              throw "Invalid WPF capture $($png.Name): bytes=$($png.Length), dimensions=$width x $height"
+            }
+            Write-Host "Verified live WPF render: $($png.Name), $width x $height, $($png.Length) bytes"
+          }
+          Write-Host "::notice::Captured Dashboard overview/details, Lesson, active Exam and Exam result from the real running WPF window."
+      - name: Upload live WPF visuals
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EGE80Plus-wpf-visuals
+          path: artifacts/wpf-visuals/
+          if-no-files-found: ignore
+      - name: Verify and checksum published app
+        shell: pwsh
+        run: |
+          $directory = Join-Path $pwd "artifacts\EGE80Plus"
+          $exe = Join-Path $directory "EGE80Plus.exe"
+          if (-not (Test-Path $exe -PathType Leaf)) { throw "Published EGE80Plus.exe is missing." }
+          $root = (Resolve-Path $directory).Path.TrimEnd('\') + '\'
+          $files = Get-ChildItem -LiteralPath $directory -Recurse -File | Sort-Object FullName
+          $lines = foreach ($file in $files) {
+            $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            $relative = $file.FullName.Substring($root.Length).Replace('\', '/')
+            "$hash  $relative"
+          }
+          [IO.File]::WriteAllLines((Join-Path $directory "SHA256SUMS.txt"), $lines)
+          $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash
+          Write-Host "::notice::Published app verified: $($files.Count) files; EXE bytes=$((Get-Item $exe).Length); SHA256=$exeHash"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EGE80Plus-windows-x64
+          path: |
+            artifacts/EGE80Plus/
+            TestResults/
+          if-no-files-found: error
+
+  publish-visuals:
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.publish_visuals }}
+    needs: build-test
+    runs-on: windows-2022
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: EGE80Plus-wpf-visuals
+          path: artifacts/wpf-visuals
+      - name: Publish visual evidence on the current branch
+        shell: pwsh
+        run: |
+          $source = Join-Path $pwd "artifacts\wpf-visuals"
+          $target = Join-Path $pwd "docs\visuals"
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Copy-Item -Path (Join-Path $source "*.png") -Destination $target -Force
+          Copy-Item -LiteralPath (Join-Path $source "README.txt") -Destination $target -Force
+          git add -- docs/visuals
+          $changes = @(git diff --cached --name-only)
+          if ($changes.Count -eq 0) {
+            Write-Host "Visual evidence is already up to date."
+            exit 0
+          }
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "[skip ci] Update live WPF visual evidence"
+          git push origin "$env:GITHUB_REF_NAME"

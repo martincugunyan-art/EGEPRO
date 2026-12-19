@@ -1,0 +1,436 @@
+<UserControl x:Class="EgeUltra.App.Views.ExamView" x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="ExamChoiceButton" TargetType="Button" BasedOn="{StaticResource TileButton}">
+            <Setter Property="Background" Value="{DynamicResource SecondarySurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+            <Setter Property="Padding" Value="14,11" />
+            <Style.Triggers>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{StaticResource AllEqual}">
+                            <Binding />
+                            <Binding Path="DataContext.Answer" ElementName="Root" />
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="Background" Value="{DynamicResource SoftGreen}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource AccentSecondary}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ExamStatusChip" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SecondarySurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="999" />
+            <Setter Property="Padding" Value="11,5" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,0,0,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="ПРОБНЫЙ ЕГЭ  ·  ЭКЗАМЕН" Style="{StaticResource CaptionText}"
+                           Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                <TextBlock Text="Пробный ЕГЭ" Style="{StaticResource DisplayText}" FontSize="30" Margin="0,7,0,4" />
+                <TextBlock Text="Таймер, палитра вопросов и подробный разбор — в одном рабочем пространстве."
+                           Style="{StaticResource SecondaryText}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Border Grid.Column="1" Style="{StaticResource ProfileChip}" VerticalAlignment="Center" Margin="18,0,0,0"
+                    Visibility="{Binding HasActiveSession, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource Accent}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                    <TextBlock Text="Вариант идёт · ответы сохраняются" Style="{StaticResource CaptionText}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel Grid.Row="1">
+            <ProgressBar Height="4" IsIndeterminate="True" Margin="0,0,0,10"
+                         Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" />
+            <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource DangerText}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="2">
+            <!-- Setup -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding ShowSetup, Converter={StaticResource BoolToVisibility}}">
+                <Grid Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.15*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Margin="0,0,16,0" Padding="28">
+                        <StackPanel>
+                            <Border Style="{StaticResource SoftIcon}" Width="48" Height="48" CornerRadius="16" Background="{DynamicResource CardHover}">
+                                <TextBlock Text="↗" FontSize="22" Foreground="{DynamicResource AccentSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="Новый тренировочный вариант" Style="{StaticResource SubtitleText}" FontSize="22" Margin="0,16,0,6" />
+                            <TextBlock Text="Собери вариант под свою цель. Номер и год сохранятся в метаданных попытки."
+                                       Style="{StaticResource SecondaryText}" TextWrapping="Wrap" LineHeight="22" />
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,20" />
+                            <TextBlock Text="ПРЕДМЕТ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                            <ComboBox ItemsSource="{Binding Subjects}" SelectedItem="{Binding SelectedSubject}"
+                                      MinHeight="42" Margin="0,7,0,16" HorizontalAlignment="Stretch" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                    <TextBlock Text="НОМЕР ВАРИАНТА" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding VariantNumber}" MinHeight="42" Margin="0,7,0,0" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                    <TextBlock Text="ГОД МАТЕРИАЛА" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                                    <TextBox Text="{Binding VariantYear}" MinHeight="42" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="Начать вариант  →" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,20,0,10" />
+                            <TextBlock Text="В авторском варианте 10 заданий с автоматической проверкой и 2 развёрнутых ответа. Развёрнутые ответы не получают автоматическую экспертную оценку."
+                                       Style="{StaticResource CaptionText}" TextWrapping="Wrap" LineHeight="20" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource DashboardCard}" Padding="24">
+                        <StackPanel>
+                            <TextBlock Text="Твои варианты" Style="{StaticResource SubtitleText}" />
+                            <TextBlock Text="Импортированные материалы текущего профиля" Style="{StaticResource SecondaryText}" Margin="0,5,0,16" TextWrapping="Wrap" />
+                            <Border Style="{StaticResource InsetCard}" Padding="20"
+                                    Visibility="{Binding HasImported, Converter={StaticResource InverseBoolean}}">
+                                <StackPanel>
+                                    <TextBlock Text="Пока тихо" Style="{StaticResource HeadingText}" />
+                                    <TextBlock Text="Здесь появятся импортированные варианты. Добавь JSON через Настройки → Импорт."
+                                               Style="{StaticResource CaptionText}" TextWrapping="Wrap" LineHeight="20" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding Imported}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource InsetCard}" Margin="0,0,0,10" Padding="17">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingText}" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Source}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                                <TextBlock Text="{Binding MaterialYear, StringFormat=Год материала: {0}}" Style="{StaticResource CaptionText}" Margin="0,4,0,10" />
+                                                <Button Content="Начать импортированный  →" Style="{StaticResource PillButton}" HorizontalAlignment="Left"
+                                                        Command="{Binding DataContext.StartImportedCommand, ElementName=Root}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,14,0,0" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="ЧЕСТНЫЙ РЕЗУЛЬТАТ" Style="{StaticResource CaptionText}" Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Авторский тренировочный вариант отделён от официальных материалов ФИПИ. Тестовый балл показывается только при наличии таблицы перевода."
+                                               Style="{StaticResource CaptionText}" TextWrapping="Wrap" LineHeight="20" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </ScrollViewer>
+
+            <!-- Active session -->
+            <Grid Visibility="{Binding HasActiveSession, Converter={StaticResource BoolToVisibility}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource DashboardCard}" Padding="22,18" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
+                            <TextBlock Text="{Binding Session.Variant.Title}" Style="{StaticResource HeadingText}" FontSize="19" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding ProgressText}" Style="{StaticResource SecondaryText}" Margin="0,5,0,0" />
+                            <Grid Margin="0,11,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ProgressBar Value="{Binding AnsweredCount, Mode=OneWay}" Maximum="{Binding Questions.Count, Mode=OneWay}"
+                                             Height="6" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding TaskCountText}" Style="{StaticResource CaptionText}"
+                                           Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock Text="{Binding MaterialWarning}" Foreground="{DynamicResource WarningText}" FontSize="12"
+                                       TextWrapping="Wrap" Margin="0,9,0,0" />
+                        </StackPanel>
+                        <Border Grid.Column="1" Style="{StaticResource InsetCard}" Padding="22,12" MinWidth="158">
+                            <StackPanel>
+                                <TextBlock Text="ОСТАЛОСЬ" Style="{StaticResource CaptionText}" HorizontalAlignment="Center" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding TimerText}" FontSize="32" FontWeight="SemiBold" FontFamily="{DynamicResource PremiumMonoFontFamily}"
+                                           Foreground="{DynamicResource AccentSecondary}" HorizontalAlignment="Center" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="236" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Padding="18" Margin="0,0,14,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0">
+                                <TextBlock Text="ВОПРОСЫ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentSecondary}" />
+                                <TextBlock Text="Навигация по варианту" Style="{StaticResource HeadingText}" FontSize="15" Margin="0,6,0,10" />
+                                <StackPanel Margin="0,0,0,2">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource Accent}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Отвечено" Style="{StaticResource CaptionText}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource TextPrimary}" VerticalAlignment="Center" />
+                                        <TextBlock Text="Текущее" Style="{StaticResource CaptionText}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{DynamicResource TrackBrush}"
+                                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" VerticalAlignment="Center" />
+                                        <TextBlock Text="Без ответа" Style="{StaticResource CaptionText}" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,12,-4,10">
+                                <ItemsControl ItemsSource="{Binding QuestionItems}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding NumberText}" ToolTip="{Binding StatusText}"
+                                                    Style="{StaticResource ExamQuestionButton}"
+                                                    Command="{Binding DataContext.SelectQuestionCommand, ElementName=Root}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <Button Grid.Row="2" Content="Сохранить ответ" Style="{StaticResource PillButton}" Command="{Binding SaveCommand}" />
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Column="1" Style="{StaticResource DashboardCard}" Padding="26">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,6,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+                                <StackPanel Grid.Row="0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding QuestionNumberText}" Style="{StaticResource CaptionText}"
+                                                   Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <Border Grid.Column="1" Style="{StaticResource ExamStatusChip}" Margin="10,0,0,0"
+                                                Background="{DynamicResource SecondarySurface}">
+                                            <TextBlock Text="{Binding CurrentDifficultyText}" Style="{StaticResource CaptionText}" />
+                                        </Border>
+                                        <TextBlock Grid.Column="3" Text="{Binding QuestionPointsText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding CurrentTask.Prompt}" FontSize="19" LineHeight="31" TextWrapping="Wrap" Margin="0,12,0,0" />
+                                    <ItemsControl ItemsSource="{Binding CurrentTask.Choices}" Margin="0,16,0,0"
+                                                  Visibility="{Binding HasChoices, Converter={StaticResource BoolToVisibility}}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource ExamChoiceButton}"
+                                                        Command="{Binding DataContext.PickChoiceCommand, ElementName=Root}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" LineHeight="22" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <TextBlock Text="ТВОЙ ОТВЕТ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Margin="0,16,0,7" />
+                                </StackPanel>
+                                <TextBox Grid.Row="1" Text="{Binding Answer, UpdateSourceTrigger=PropertyChanged}" MinHeight="120"
+                                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"
+                                         ToolTip="Ответ сохраняется кнопкой или при переходе между вопросами" />
+                                <StackPanel Grid.Row="2">
+                                    <TextBlock Text="Развёрнутые ответы не получают автоматическую экспертную оценку. Можно вернуться к любому вопросу через палитру."
+                                               Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,9,0,0" />
+                                    <Border Style="{StaticResource InsetCard}" Padding="16" Margin="0,13,0,0"
+                                            Background="{DynamicResource WarningSurface}"
+                                            Visibility="{Binding HasHint, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel>
+                                            <TextBlock Text="ПОДСКАЗКА" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WarningText}" />
+                                            <TextBlock Text="{Binding Hint}" TextWrapping="Wrap" LineHeight="22" Margin="0,6,0,0" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="{Binding StatusMessage}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0" Margin="0,14,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="Проверь ответы перед завершением" Style="{StaticResource CaptionText}"
+                                               HorizontalAlignment="Right" Margin="0,0,2,9" />
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="← Назад" Style="{StaticResource PillButton}" Command="{Binding PreviousCommand}" Margin="0,0,7,0" />
+                                            <Button Content="Далее →" Style="{StaticResource PillButton}" Command="{Binding NextCommand}" Margin="0,0,7,0" />
+                                            <Button Content="Подсказка" Style="{StaticResource PillButton}" Command="{Binding HintCommand}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2" Content="Завершить и проверить" Style="{StaticResource PrimaryButton}"
+                                                Command="{Binding FinishCommand}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- Result -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                          Visibility="{Binding Result, Converter={StaticResource NullToVisibility}}">
+                <StackPanel Margin="0,0,0,20">
+                    <Border Style="{StaticResource DashboardCard}" Padding="26" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel>
+                                    <TextBlock Text="РАБОТА ЗАВЕРШЕНА" Style="{StaticResource CaptionText}" Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                                    <TextBlock Text="Результат и разбор" Style="{StaticResource SubtitleText}" FontSize="24" Margin="0,6,0,0" />
+                                </StackPanel>
+                                <Button Content="Новый вариант" Style="{StaticResource PillButton}" Command="{Binding ResetCommand}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            </Grid>
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="*" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Style="{StaticResource InsetCard}" Margin="0,0,12,0" Padding="18,15">
+                                    <StackPanel>
+                                        <TextBlock Text="ПЕРВИЧНЫЙ БАЛЛ" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding PrimaryScoreText}" Style="{StaticResource MetricText}" FontSize="30" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource InsetCard}" Margin="0,0,12,0" Padding="18,15">
+                                    <StackPanel>
+                                        <TextBlock Text="ТЕСТОВЫЙ БАЛЛ" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding TestScoreText}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                   Margin="0,10,0,0" Foreground="{DynamicResource TextPrimary}" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Style="{StaticResource InsetCard}" Padding="18,15">
+                                    <StackPanel>
+                                        <TextBlock Text="ОТВЕТЫ" Style="{StaticResource CaptionText}" />
+                                        <TextBlock Text="{Binding ResultAnsweredValue}" Style="{StaticResource MetricText}" FontSize="30" Margin="0,6,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Border Style="{StaticResource ExamStatusChip}" Background="{DynamicResource SoftGreen}" BorderBrush="Transparent">
+                                    <TextBlock Text="{Binding ResultCorrectText}" Style="{StaticResource CaptionText}"
+                                               Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                                </Border>
+                                <Border Style="{StaticResource ExamStatusChip}" Margin="8,0,0,0"
+                                        Background="{DynamicResource WarningSurface}" BorderBrush="Transparent"
+                                        Visibility="{Binding ResultPendingText, Converter={StaticResource EmptyToVisibility}}">
+                                    <TextBlock Text="{Binding ResultPendingText}" Style="{StaticResource CaptionText}"
+                                               Foreground="{DynamicResource WarningText}" FontWeight="SemiBold" />
+                                </Border>
+                            </StackPanel>
+                            <Border Style="{StaticResource InsetCard}" Margin="0,14,0,0" Padding="16,13" Background="{DynamicResource WarningSurface}">
+                                <TextBlock Text="{Binding Result.Warning}" Foreground="{DynamicResource WarningText}" TextWrapping="Wrap" LineHeight="21" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <ItemsControl ItemsSource="{Binding ReviewItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource DashboardCard}" Padding="24" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding NumberText}" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Border x:Name="StatusChip" Style="{StaticResource ExamStatusChip}" Background="{DynamicResource SoftGreen}"
+                                                        BorderBrush="Transparent" Margin="0,0,8,0">
+                                                    <TextBlock x:Name="StatusText" Text="{Binding Result.StatusText}" Style="{StaticResource CaptionText}"
+                                                               Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
+                                                </Border>
+                                                <Border Style="{StaticResource ExamStatusChip}">
+                                                    <TextBlock Text="{Binding Result.PointsText}" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
+                                                </Border>
+                                            </StackPanel>
+                                        </Grid>
+                                        <TextBlock Text="{Binding Result.Prompt}" TextWrapping="Wrap" LineHeight="25" FontSize="16" Margin="0,10,0,0" />
+                                        <Border Style="{StaticResource InsetCard}" Margin="0,14,0,0" Padding="17">
+                                            <StackPanel>
+                                                <TextBlock TextWrapping="Wrap">
+                                                    <Run Text="Ваш ответ: " Foreground="{DynamicResource TextSecondary}" /><Run Text="{Binding Result.Answer, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Margin="0,7,0,0" TextWrapping="Wrap">
+                                                    <Run Text="{Binding Result.CorrectAnswerLabel, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{Binding Result.CorrectAnswer, Mode=OneWay}" />
+                                                </TextBlock>
+                                                <TextBlock Text="{Binding Result.Explanation}" TextWrapping="Wrap" LineHeight="22" Margin="0,10,0,0" />
+                                                <TextBlock Text="{Binding Result.Feedback}" TextWrapping="Wrap" LineHeight="22" Margin="0,7,0,0"
+                                                           Foreground="{DynamicResource TextSecondary}" />
+                                                <ItemsControl ItemsSource="{Binding Result.SolutionSteps}" Margin="0,8,0,0">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding .}" TextWrapping="Wrap" Margin="0,3"
+                                                                       Foreground="{DynamicResource TextSecondary}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsCorrect}" Value="False">
+                                        <Setter TargetName="StatusChip" Property="Background" Value="{DynamicResource DangerSurface}" />
+                                        <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource DangerText}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding NeedsHumanReview}" Value="True">
+                                        <Setter TargetName="StatusChip" Property="Background" Value="{DynamicResource WarningSurface}" />
+                                        <Setter TargetName="StatusText" Property="Foreground" Value="{DynamicResource WarningText}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,54 @@
+<Application x:Class="EgeUltra.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:EgeUltra.App.Converters"
+             xmlns:vm="clr-namespace:EgeUltra.App.ViewModels"
+             xmlns:views="clr-namespace:EgeUltra.App.Views">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Colors.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Typography.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Buttons.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Cards.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Navigation.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Inputs.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Scrollbars.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Charts.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Dialogs.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/DesignSystem/Animations.xaml" />
+                <ResourceDictionary Source="/EGE80Plus;component/Themes/Light.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <converters:InverseBooleanConverter x:Key="InverseBoolean" />
+            <converters:NullToVisibilityConverter x:Key="NullToVisibility" />
+            <converters:EmptyToVisibilityConverter x:Key="EmptyToVisibility" />
+            <converters:PercentConverter x:Key="Percent" />
+            <converters:MissionStatusTextConverter x:Key="MissionStatus" />
+            <converters:AllEqualConverter x:Key="AllEqual" />
+            <converters:HexToBrushConverter x:Key="HexToBrush" />
+            <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+            <Style TargetType="Window">
+                <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter Property="FontFamily" Value="{DynamicResource PremiumFontFamily}" />
+                <Setter Property="FontSize" Value="14" />
+            </Style>
+            <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DailyPlanViewModel}"><views:DailyPlanView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:DiagnosticViewModel}"><views:DiagnosticView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:LessonViewModel}"><views:LessonView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SkillTreeViewModel}"><views:SkillTreeView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ErrorBookViewModel}"><views:ErrorBookView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:BossViewModel}"><views:BossView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ExamViewModel}"><views:ExamView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ProgressViewModel}"><views:ProgressView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ShopViewModel}"><views:ShopView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CodeLabViewModel}"><views:CodeLabView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:MathLabViewModel}"><views:MathLabView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:EssayViewModel}"><views:EssayView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:CalendarViewModel}"><views:CalendarView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AiTutorViewModel}"><views:AiTutorView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

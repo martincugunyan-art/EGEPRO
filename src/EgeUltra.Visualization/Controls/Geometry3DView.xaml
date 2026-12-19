@@ -1,0 +1,11 @@
+<UserControl x:Class="EgeUltra.Visualization.Controls.Geometry3DView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf"
+             MinHeight="300">
+    <Grid Background="#11152A">
+        <h:HelixViewport3D x:Name="Viewport" CameraMode="Inspect" ShowViewCube="True" />
+        <TextBlock Text="ЛКМ — вращение · колесо — масштаб · ПКМ — панорама"
+                   Foreground="#AAB4D0" FontSize="12" Margin="12" VerticalAlignment="Bottom" />
+    </Grid>
+</UserControl>
