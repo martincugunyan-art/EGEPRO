@@ -77,8 +77,15 @@ public partial class App : Application
             var main = _provider.GetRequiredService<MainViewModel>();
             await main.InitializeAsync(profile.Id);
             var themes = _provider.GetRequiredService<ThemeService>();
-            themes.Apply(profile.Theme, profile.HighContrast);
-            if (smokeTest) VerifyDesignSystem(themes, profile.Theme, profile.HighContrast);
+            // Light is the product theme. A stored dark preference from an older build is migrated
+            // once instead of being restored on launch.
+            if (profile.Theme != ThemeKind.Light)
+            {
+                profile.Theme = ThemeKind.Light;
+                await profiles.SaveAsync(profile);
+            }
+            themes.ApplyStartup();
+            if (smokeTest) VerifyDesignSystem(themes);
             var window = new MainWindow { DataContext = main };
             MainWindow = window;
             window.Show();
@@ -133,12 +140,14 @@ public partial class App : Application
         base.OnExit(e);
     }
 
-    private static void VerifyDesignSystem(ThemeService themes, ThemeKind profileTheme, bool highContrast)
+    private static void VerifyDesignSystem(ThemeService themes)
     {
         string[] requiredResources =
         {
-            "PremiumAccentBrush", "BodyText", "PrimaryButton", "Card", "NavButton",
-            "SearchTextBox", "ChartCard", "DialogCard", "FadeInStoryboard"
+            "PremiumAccentBrush", "BodyText", "PrimaryButton", "Card", "NavButton", "RailNavButton",
+            "TopNavButton", "SecondarySurface", "TextPrimary", "TextSecondary",
+            "SearchTextBox", "ChartCard", "DialogCard", "FadeInStoryboard",
+            "IconHomeGeometry", "IconSparkGeometry", "ChartGreenBrush", "ChartBlueBrush"
         };
         foreach (var key in requiredResources)
         {
@@ -154,7 +163,9 @@ public partial class App : Application
         var contrast = GetThemeColor("WindowBackground");
         if (light == dark || dark == contrast || light == contrast)
             throw new InvalidOperationException("Theme switching did not change the window background brush.");
-        themes.Apply(profileTheme, highContrast);
+        themes.ApplyStartup();
+        if (GetThemeColor("WindowBackground") != light)
+            throw new InvalidOperationException("Startup theme is not the light theme.");
     }
 
     private static Color GetThemeColor(string key)

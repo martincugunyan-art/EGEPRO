@@ -9,6 +9,12 @@ public sealed class ThemeService
     private readonly ResourceDictionary _light = new() { Source = new Uri("/EGE80Plus;component/Themes/Light.xaml", UriKind.Relative) };
     private readonly ResourceDictionary _contrast = new() { Source = new Uri("/EGE80Plus;component/Themes/HighContrast.xaml", UriKind.Relative) };
 
+    /// <summary>
+    /// The redesigned product is light-first: startup never restores an older dark preference
+    /// from saved settings. An explicit choice in Settings still applies for the session.
+    /// </summary>
+    public void ApplyStartup() => Apply(ThemeKind.Light);
+
     public void Apply(ThemeKind theme, bool highContrast = false)
     {
         var selected = highContrast || theme == ThemeKind.HighContrast ? _contrast : theme == ThemeKind.Light ? _light : _dark;

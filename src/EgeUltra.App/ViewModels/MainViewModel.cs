@@ -1,3 +1,5 @@
+using System.Windows;
+using System.Windows.Media;
 using EgeUltra.App.Services;
 using EgeUltra.Core.Abstractions;
 using EgeUltra.Core.Models;
@@ -7,15 +9,12 @@ namespace EgeUltra.App.ViewModels;
 
 public sealed record NavigationItem(string Key, string Title, string Icon, string Group, bool IsActive = false)
 {
-    public string ShortTitle => Key switch
-    {
-        "Dashboard" => "Обзор",
-        "Plan" => "План",
-        "Exam" => "Экзамен",
-        "Progress" => "Прогресс",
-        _ => Title
-    };
+    /// <summary>Vector icon resolved from the design-system geometry resources (never a glyph font).</summary>
+    public Geometry? IconGeometry => Application.Current?.TryFindResource(Icon) as Geometry;
 }
+
+/// <summary>Horizontal pill navigation shown in the top bar.</summary>
+public sealed record PrimaryNavigationItem(string Key, string Label, bool IsActive);
 
 public sealed class MainViewModel : ViewModelBase, INavigationService
 {
@@ -25,43 +24,61 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
     private UserProfile? _profile;
     private int _coins;
     private string _equippedBadge = string.Empty;
+    private string _activeKey = "Dashboard";
+    private bool _isNavigationExpanded = true;
 
     public MainViewModel(IServiceProvider services)
     {
         _services = services;
         NavigationItems = new[]
         {
-            new NavigationItem("Dashboard", "Главная", "⌂", "ОБЗОР"),
-            new NavigationItem("Plan", "План на сегодня", "✓", "ОБУЧЕНИЕ"),
-            new NavigationItem("Diagnostics", "Диагностика", "◎", "ОБУЧЕНИЕ"),
-            new NavigationItem("Lesson", "Уроки", "▶", "ОБУЧЕНИЕ"),
-            new NavigationItem("Skills", "Дерево навыков", "⑂", "ОБУЧЕНИЕ"),
-            new NavigationItem("Errors", "Книга ошибок", "!", "ПРАКТИКА"),
-            new NavigationItem("Bosses", "Битвы с боссами", "♜", "ПРАКТИКА"),
-            new NavigationItem("Exam", "Пробный ЕГЭ", "▣", "ПРАКТИКА"),
-            new NavigationItem("Progress", "Мой прогресс", "↗", "ПРАКТИКА"),
-            new NavigationItem("Shop", "Магазин", "◇", "ПРАКТИКА"),
-            new NavigationItem("CodeLab", "Python Code Lab", "</>", "ЛАБОРАТОРИИ"),
-            new NavigationItem("MathLab", "3D Math Lab", "△", "ЛАБОРАТОРИИ"),
-            new NavigationItem("Essay", "Редактор сочинений", "✎", "ЛАБОРАТОРИИ"),
-            new NavigationItem("Calendar", "Календарь", "▦", "ПЛАНИРОВАНИЕ"),
-            new NavigationItem("AiTutor", "AI Tutor", "✦", "ПЛАНИРОВАНИЕ"),
-            new NavigationItem("Settings", "Настройки", "⚙", "СИСТЕМА")
+            new NavigationItem("Dashboard", "Главная", "IconHomeGeometry", "ОБЗОР"),
+            new NavigationItem("Plan", "План на сегодня", "IconCalendarGeometry", "ОБУЧЕНИЕ"),
+            new NavigationItem("Diagnostics", "Диагностика", "IconPulseGeometry", "ОБУЧЕНИЕ"),
+            new NavigationItem("Lesson", "Уроки", "IconBookGeometry", "ОБУЧЕНИЕ"),
+            new NavigationItem("Skills", "Дерево навыков", "IconTreeGeometry", "ОБУЧЕНИЕ"),
+            new NavigationItem("Errors", "Книга ошибок", "IconWarningGeometry", "ПРАКТИКА"),
+            new NavigationItem("Bosses", "Битвы с боссами", "IconFlagGeometry", "ПРАКТИКА"),
+            new NavigationItem("Exam", "Пробный ЕГЭ", "IconExamGeometry", "ПРАКТИКА"),
+            new NavigationItem("Progress", "Мой прогресс", "IconTrendGeometry", "ПРАКТИКА"),
+            new NavigationItem("Shop", "Магазин", "IconShopGeometry", "ПРАКТИКА"),
+            new NavigationItem("CodeLab", "Python Code Lab", "IconCodeGeometry", "ЛАБОРАТОРИИ"),
+            new NavigationItem("MathLab", "3D Math Lab", "IconShapesGeometry", "ЛАБОРАТОРИИ"),
+            new NavigationItem("Essay", "Редактор сочинений", "IconPenGeometry", "ЛАБОРАТОРИИ"),
+            new NavigationItem("Calendar", "Календарь", "IconGridGeometry", "ПЛАНИРОВАНИЕ"),
+            new NavigationItem("AiTutor", "AI Tutor", "IconSparkGeometry", "ПЛАНИРОВАНИЕ"),
+            new NavigationItem("Settings", "Настройки", "IconSettingsGeometry", "СИСТЕМА")
         };
         NavigateCommand = new RelayCommand<string>(key =>
         {
             if (!string.IsNullOrWhiteSpace(key)) _ = RunSafeAsync(() => NavigateAsync(key));
         });
+        ToggleNavigationCommand = new RelayCommand(() => IsNavigationExpanded = !IsNavigationExpanded);
     }
 
     public IReadOnlyList<NavigationItem> NavigationItems { get => _navigationItems; private set => SetProperty(ref _navigationItems, value); }
-    public IReadOnlyList<NavigationItem> PrimaryNavigationItems => NavigationItems
-        .Where(item => item.Key is "Dashboard" or "Plan" or "Lesson" or "Exam" or "Progress" or "Shop").ToArray();
+    /// <summary>Six destinations of the horizontal pill navigation required by the product spec.</summary>
+    public IReadOnlyList<PrimaryNavigationItem> PrimaryNavigationItems => new[]
+    {
+        new PrimaryNavigationItem("Dashboard", "Overview", _activeKey == "Dashboard"),
+        new PrimaryNavigationItem("Plan", "Activity", _activeKey == "Plan"),
+        new PrimaryNavigationItem("Skills", "Subjects", _activeKey == "Skills"),
+        new PrimaryNavigationItem("Lesson", "Learning", _activeKey == "Lesson"),
+        new PrimaryNavigationItem("Progress", "Analytics", _activeKey == "Progress"),
+        new PrimaryNavigationItem("Settings", "Profile", _activeKey == "Settings")
+    };
+    public bool IsNavigationExpanded
+    {
+        get => _isNavigationExpanded;
+        set => SetProperty(ref _isNavigationExpanded, value);
+    }
     public RelayCommand<string> NavigateCommand { get; }
+    public RelayCommand ToggleNavigationCommand { get; }
     public Guid ProfileId { get; private set; }
     public UserProfile? Profile { get => _profile; private set => SetProperty(ref _profile, value); }
     public ViewModelBase? CurrentViewModel { get => _currentViewModel; private set => SetProperty(ref _currentViewModel, value); }
     public string ProfileName => Profile?.DisplayName ?? "Ученик";
+    public string ProfileInitial => string.IsNullOrWhiteSpace(ProfileName) ? "У" : ProfileName.Trim()[..1].ToUpperInvariant();
     public int Level => Profile?.Level ?? 1;
     public int Xp => Profile?.Xp ?? 0;
     public string LevelText => $"Уровень {Level} · {Xp:N0} XP";
@@ -120,6 +137,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
 
     private void UpdateNavigationState(string key)
     {
+        _activeKey = key;
         NavigationItems = NavigationItems.Select(item => item with { IsActive = item.Key == key }).ToArray();
         OnPropertyChanged(nameof(PrimaryNavigationItems));
     }
@@ -134,6 +152,7 @@ public sealed class MainViewModel : ViewModelBase, INavigationService
     private void NotifyProfileProperties()
     {
         OnPropertyChanged(nameof(ProfileName));
+        OnPropertyChanged(nameof(ProfileInitial));
         OnPropertyChanged(nameof(Level));
         OnPropertyChanged(nameof(Xp));
         OnPropertyChanged(nameof(LevelText));

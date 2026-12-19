@@ -7,49 +7,132 @@
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Padding" Value="12,10" />
         <Setter Property="Margin" Value="2" />
-        <Setter Property="FontWeight" Value="Regular" />
+        <Setter Property="FontWeight" Value="Normal" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource CardHover}" />
-                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+                <Setter Property="Background" Value="{DynamicResource SoftGreen}" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
                 <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
             </Trigger>
             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource Accent}" />
-                <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+                <Setter Property="Background" Value="{DynamicResource SoftGreen}" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
+
+    <!-- Horizontal pill navigation. Active state is a deep neutral pill with white text. -->
     <Style x:Key="TopNavButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
+        <Setter Property="Height" Value="38" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
-        <Setter Property="Padding" Value="13,9" />
-        <Setter Property="Margin" Value="2" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="FontSize" Value="13.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Border" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="18" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Opacity" Value="0.9" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Opacity" Value="0.82" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
         <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource InputBackground}" />
-                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
-            </Trigger>
             <DataTrigger Binding="{Binding IsActive}" Value="True">
                 <Setter Property="Background" Value="{DynamicResource TextPrimary}" />
                 <Setter Property="Foreground" Value="{DynamicResource CardBackground}" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
+
+    <!-- Icon + label rail item: calm, legible and theme-aware. -->
+    <Style x:Key="RailNavButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="44" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Margin" Value="6,2" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Border" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="13" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource SoftGreen}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
+            </Trigger>
+            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource SoftGreen}" />
+                <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="RailToggleButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        <Setter Property="ToolTip" Value="Свернуть или развернуть подписи" />
+    </Style>
+
     <Style x:Key="ExamQuestionButton" TargetType="Button" BasedOn="{StaticResource PillButton}">
         <Setter Property="Width" Value="52" />
         <Setter Property="Height" Value="40" />
         <Setter Property="Padding" Value="4" />
         <Setter Property="Margin" Value="3" />
-        <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Background" Value="{DynamicResource SecondarySurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         <Style.Triggers>
             <DataTrigger Binding="{Binding IsAnswered}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource CardHover}" />
+                <Setter Property="Background" Value="{DynamicResource SoftGreen}" />
                 <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
             </DataTrigger>
             <DataTrigger Binding="{Binding IsCurrent}" Value="True">
@@ -58,59 +141,32 @@
             </DataTrigger>
         </Style.Triggers>
     </Style>
-    <Style x:Key="RailNavButton" TargetType="Button" BasedOn="{StaticResource NavButton}">
-        <Setter Property="Width" Value="46" />
-        <Setter Property="Height" Value="42" />
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="Margin" Value="2,3" />
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="HorizontalContentAlignment" Value="Center" />
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="Button">
-                    <Border x:Name="Border" Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="15" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                          TextElement.Foreground="{TemplateBinding Foreground}" />
-                    </Border>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource CardHover}" />
-                        </Trigger>
-                        <DataTrigger Binding="{Binding IsActive}" Value="True">
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource Accent}" />
-                            <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
-                        </DataTrigger>
-                    </ControlTemplate.Triggers>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
+
     <Style x:Key="NavigationPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,1,0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
     </Style>
     <Style x:Key="TopNavigationPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="BorderThickness" Value="0,0,0,1" />
-        <Setter Property="Padding" Value="28,14" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="18,11" />
     </Style>
     <Style x:Key="NavGroupTitle" TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
-        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontSize" Value="10.5" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Margin" Value="12,14,0,6" />
+        <Setter Property="Margin" Value="14,16,0,6" />
     </Style>
-    <Style x:Key="LogoText" TargetType="TextBlock" BasedOn="{StaticResource TitleText}">
-        <Setter Property="FontSize" Value="24" />
+    <Style x:Key="LogoText" TargetType="TextBlock" BasedOn="{StaticResource HeadingText}">
+        <Setter Property="FontSize" Value="17" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="{DynamicResource AccentSecondary}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
     </Style>
     <Style x:Key="SearchBorder" TargetType="Border">
-        <Setter Property="Background" Value="{DynamicResource InputBackground}" />
+        <Setter Property="Background" Value="{DynamicResource SecondarySurface}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="12" />

@@ -3,10 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:EgeUltra.App.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <Grid Margin="0,0,0,28">
+        <Grid Margin="0,0,0,12">
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -14,291 +12,467 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0" Margin="0,0,0,20">
+            <!-- Page header -->
+            <Grid Grid.Row="0" Margin="0,0,0,22">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="EGE 80+  /  ANALYTICS" Style="{StaticResource CaptionText}"
-                               Foreground="{DynamicResource AccentSecondary}" FontWeight="SemiBold" />
-                    <TextBlock Text="Аналитика и обзор прогресса" Style="{StaticResource DisplayText}"
-                               Margin="0,9,0,5" />
-                    <TextBlock Text="{Binding Greeting}" Style="{StaticResource SubtitleText}" FontSize="17" />
-                    <TextBlock Text="{Binding CurrentDate}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="1,0,0,0">
+                        <TextBlock Text="{Binding Greeting}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                        <TextBlock Text="·" Style="{StaticResource CaptionText}" Margin="8,0" TextWrapping="NoWrap" />
+                        <TextBlock Text="{Binding CurrentDate}" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                    </StackPanel>
+                    <TextBlock Text="Аналитика и обзор прогресса" Style="{StaticResource DisplayText}" Margin="0,7,0,4" />
+                    <TextBlock Text="Твой путь к 80+ по трём предметам" FontSize="14" Foreground="{DynamicResource TextSecondary}" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0">
-                    <Border Style="{StaticResource ProfileChip}" Margin="0,0,8,0">
-                        <TextBlock Text="{Binding ExamCountdown}" Style="{StaticResource SecondaryText}" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="24,0,0,0">
+                    <Border Style="{StaticResource ProfileChip}" Margin="0,0,10,0" Padding="15,9">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Data="{StaticResource IconTargetGeometry}" Width="14" Height="14" Stretch="Uniform"
+                                  Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                  StrokeLineJoin="Round" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ExamCountdown}" FontSize="12.5" Margin="8,0,0,0" TextWrapping="NoWrap"
+                                       Foreground="{DynamicResource TextSecondary}" />
+                        </StackPanel>
                     </Border>
-                    <Button Content="↻" Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}"
-                            ToolTip="Обновить реальные данные" />
-                    <Button Content="Начать обучение  →" Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}" />
+                    <Button Style="{StaticResource IconButton}" Command="{Binding RefreshCommand}" ToolTip="Обновить данные из базы"
+                            Margin="0,0,8,0">
+                        <Path Data="{StaticResource IconRefreshGeometry}" Width="17" Height="17" Stretch="Uniform"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6" Fill="Transparent" StrokeLineJoin="Round" />
+                    </Button>
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding StartCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Начать обучение" FontSize="13.5" FontWeight="SemiBold"
+                                       Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" TextWrapping="NoWrap" />
+                            <Path Data="{StaticResource IconArrowRightGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                  Margin="9,0,0,0" VerticalAlignment="Center"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.8" Fill="Transparent" StrokeLineJoin="Round" StrokeStartLineCap="Round" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
 
+            <!-- Row 1: four white metric cards -->
+            <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <TextBlock Text="ОБЩИЙ ПРОГРЕСС" Style="{StaticResource LabelText}" TextWrapping="NoWrap" />
+                            <Border Style="{StaticResource SoftIcon}" Width="34" Height="34" CornerRadius="11" HorizontalAlignment="Right">
+                                <Path Data="{StaticResource IconTrendGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.7" Fill="Transparent"
+                                      StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding CourseProgressValue}" Style="{StaticResource MetricText}" />
+                            <TextBlock Text="Среднее освоение тем курса" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                            <ProgressBar Value="{Binding Snapshot.CourseProgress}" Maximum="1" Height="5" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <TextBlock Text="ВЫПОЛНЕННЫЕ ЗАДАНИЯ" Style="{StaticResource LabelText}" TextWrapping="NoWrap" />
+                            <Border Style="{StaticResource SoftIcon}" Width="34" Height="34" CornerRadius="11" HorizontalAlignment="Right">
+                                <Path Data="{StaticResource IconCheckGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.8" Fill="Transparent"
+                                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding CompletedTasksValue}" Style="{StaticResource MetricText}" />
+                            <TextBlock Text="{Binding CompletedTasksCaption}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <TextBlock Text="ВРЕМЯ ОБУЧЕНИЯ" Style="{StaticResource LabelText}" TextWrapping="NoWrap" />
+                            <Border Style="{StaticResource SoftIcon}" Width="34" Height="34" CornerRadius="11" HorizontalAlignment="Right">
+                                <Path Data="{StaticResource IconClockGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                      StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding StudyTimeValue}" Style="{StaticResource MetricText}" />
+                            <TextBlock Text="{Binding StudyTimeCaption}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Column="3" Style="{StaticResource DashboardMetricCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <TextBlock Text="ТЕКУЩАЯ СЕРИЯ" Style="{StaticResource LabelText}" TextWrapping="NoWrap" />
+                            <Border Style="{StaticResource SoftIcon}" Width="34" Height="34" CornerRadius="11" HorizontalAlignment="Right">
+                                <Path Data="{StaticResource IconFlameGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                      Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                      StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </Grid>
+                        <StackPanel Grid.Row="1" VerticalAlignment="Bottom">
+                            <TextBlock Text="{Binding StreakValue}" Style="{StaticResource MetricText}" />
+                            <TextBlock Text="Дней подряд в профиле" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Row 2: mastery chart and activity trend -->
             <Grid Grid.Row="2" Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.55*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="ОСВОЕНИЕ КУРСА" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
-                            <Border Style="{StaticResource SoftIcon}" HorizontalAlignment="Right">
-                                <TextBlock Text="↗" Foreground="{DynamicResource AccentSecondary}" FontSize="19"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="{Binding CourseProgressValue}" Style="{StaticResource MetricText}" Margin="0,15,0,2" />
-                        <TextBlock Text="Средний mastery по всем темам" Style="{StaticResource CaptionText}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="1" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="ВСЕГО ПОПЫТОК" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
-                            <Border Style="{StaticResource SoftIcon}" HorizontalAlignment="Right" Background="{DynamicResource InputBackground}">
-                                <TextBlock Text="✓" Foreground="{DynamicResource TextPrimary}" FontSize="19"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="{Binding AttemptsValue}" Style="{StaticResource MetricText}" Margin="0,15,0,2" />
-                        <TextBlock Text="Сохранённые учебные ответы" Style="{StaticResource CaptionText}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource DashboardMetricCard}" Margin="0,0,14,0">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="XP И УРОВЕНЬ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
-                            <Border Style="{StaticResource SoftIcon}" HorizontalAlignment="Right" Background="{DynamicResource MathSoftBrush}">
-                                <TextBlock Text="★" Foreground="{DynamicResource MathBrush}" FontSize="18"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="{Binding XpValue}" Style="{StaticResource MetricText}" Margin="0,15,0,2" />
-                        <TextBlock Text="{Binding LevelValue}" Style="{StaticResource CaptionText}" />
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="3" Style="{StaticResource DashboardMetricCard}">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="СЕРИЯ ЗАНЯТИЙ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" />
-                            <Border Style="{StaticResource SoftIcon}" HorizontalAlignment="Right" Background="{DynamicResource RussianSoftBrush}">
-                                <TextBlock Text="◎" Foreground="{DynamicResource Warning}" FontSize="19"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
-                        <TextBlock Text="{Binding StreakValue}" Style="{StaticResource MetricText}" Margin="0,15,0,2" />
-                        <TextBlock Text="Дней подряд в профиле" Style="{StaticResource CaptionText}" />
-                    </StackPanel>
-                </Border>
-            </Grid>
 
-            <Grid Grid.Row="3" Margin="0,0,0,20">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.35*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
                 <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Margin="0,0,16,0">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <Grid>
                             <StackPanel>
                                 <TextBlock Text="Освоение предметов" Style="{StaticResource SubtitleText}" />
-                                <TextBlock Text="Mastery по реальным попыткам" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                                <TextBlock Text="Mastery по сохранённым попыткам" Style="{StaticResource SecondaryText}" Margin="0,3,0,0" />
                             </StackPanel>
-                            <Border Style="{StaticResource ProfileChip}" HorizontalAlignment="Right" VerticalAlignment="Top">
-                                <TextBlock Text="3 предмета" Style="{StaticResource CaptionText}" />
+                            <Border Style="{StaticResource TagPill}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
+                                <TextBlock Text="3 предмета" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
                             </Border>
                         </Grid>
-                        <controls:AnalyticsChart x:Name="MasteryChart" Height="270" Margin="0,18,0,0" />
-                        <TextBlock Text="Столбцы показывают долю освоенных тем, а не гарантированный балл экзамена."
-                                   Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
-                    </StackPanel>
+                        <controls:AnalyticsChart x:Name="MasteryChart" Grid.Row="1" Height="190" Margin="0,14,0,4" />
+                        <TextBlock Grid.Row="2" Text="Проценты показывают долю освоенных тем, а не гарантированный балл экзамена."
+                                   Style="{StaticResource CaptionText}" Margin="0,6,0,0" />
+                    </Grid>
                 </Border>
+
                 <Border Grid.Column="1" Style="{StaticResource DashboardCard}">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Фокус за 7 дней" Style="{StaticResource SubtitleText}" />
-                            <TextBlock Text="{Binding AttemptSummaryText}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                            <TextBlock Text="Динамика активности" Style="{StaticResource SubtitleText}" />
+                            <TextBlock Text="{Binding AttemptSummaryText}" Style="{StaticResource SecondaryText}" Margin="0,3,0,0" />
                         </StackPanel>
-                        <controls:AnalyticsChart x:Name="AttemptChart" Height="270" Margin="0,18,0,0" />
-                        <WrapPanel Margin="0,4,0,8">
-                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}" Margin="0,0,6,0" />
-                            <TextBlock Text="Попытки" Style="{StaticResource CaptionText}" Margin="0,0,14,0" />
-                            <Ellipse Width="8" Height="8" Fill="{DynamicResource TextSecondary}" Margin="0,0,6,0" />
-                            <TextBlock Text="Правильные" Style="{StaticResource CaptionText}" />
-                        </WrapPanel>
-                        <TextBlock Text="{Binding FocusInsightText}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
-                    </StackPanel>
+                        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource ChartGreenBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Попытки" Style="{StaticResource CaptionText}" Margin="6,0,16,0" TextWrapping="NoWrap" />
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource ChartBlueBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="Правильные" Style="{StaticResource CaptionText}" Margin="6,0,0,0" TextWrapping="NoWrap" />
+                        </StackPanel>
+                        <controls:AnalyticsChart x:Name="AttemptChart" Grid.Row="2" Height="170" Margin="0,10,0,2" />
+                        <TextBlock Grid.Row="3" Text="{Binding FocusInsightText}" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                    </Grid>
                 </Border>
             </Grid>
 
-            <StackPanel Grid.Row="4" Margin="0,0,0,20">
-                <Grid Margin="0,0,0,12">
-                    <TextBlock Text="Твои предметы" Style="{StaticResource SubtitleText}" />
-                    <Button Content="Дерево навыков  →" Style="{StaticResource PillButton}" Command="{Binding SubjectsCommand}"
-                            HorizontalAlignment="Right" />
-                </Grid>
-                <ItemsControl ItemsSource="{Binding Snapshot.Subjects}">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border Style="{StaticResource DashboardCard}" Padding="22" Margin="0,0,14,0">
-                                <StackPanel>
-                                    <Border Height="5" Width="48" CornerRadius="3" HorizontalAlignment="Left"
-                                            Background="{Binding ColorHex, Converter={StaticResource HexToBrush}}" />
-                                    <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingText}" FontSize="19" Margin="0,15,0,5" />
-                                    <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource SecondaryText}"
-                                               MinHeight="40" TextWrapping="Wrap" />
-                                    <ProgressBar Value="{Binding Mastery, Mode=OneWay}" Maximum="1" Height="7" Margin="0,14,0,6" />
-                                    <Grid>
-                                        <TextBlock Text="{Binding Mastery, Converter={StaticResource Percent}}" Style="{StaticResource CaptionText}" />
-                                        <TextBlock Text="{Binding Attempts, StringFormat={}{0} попыток}" Style="{StaticResource CaptionText}"
-                                                   HorizontalAlignment="Right" />
-                                    </Grid>
-                                    <Button Content="Открыть предмет  →" Style="{StaticResource PillButton}"
-                                            Command="{Binding DataContext.OpenSubjectCommand, ElementName=Root}"
-                                            CommandParameter="{Binding}" HorizontalAlignment="Left" Margin="0,15,0,0" />
-                                </StackPanel>
-                            </Border>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-            </StackPanel>
-
-            <Grid Grid.Row="5" Margin="0,0,0,20">
+            <!-- Row 3: subjects and Smart insights -->
+            <Grid Grid.Row="3" Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.35*" />
+                    <ColumnDefinition Width="1.55*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Margin="0,0,16,0">
+
+                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                    <Grid Margin="2,0,0,12">
+                        <TextBlock Text="Твои предметы" Style="{StaticResource SubtitleText}" />
+                        <Button Content="Дерево навыков" Style="{StaticResource PillButton}" Command="{Binding SubjectsCommand}"
+                                HorizontalAlignment="Right" Margin="0" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Snapshot.Subjects}" AlternationCount="3">
+                        <ItemsControl.ItemContainerStyle>
+                            <Style TargetType="ContentPresenter">
+                                <Setter Property="Margin" Value="0,0,14,0" />
+                                <Style.Triggers>
+                                    <Trigger Property="ItemsControl.AlternationIndex" Value="2">
+                                        <Setter Property="Margin" Value="0" />
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ItemsControl.ItemContainerStyle>
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource DashboardCard}" Padding="20">
+                                    <StackPanel>
+                                        <Grid>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Border Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Setter Property="Background" Value="{DynamicResource Accent}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding SubjectId}" Value="Mathematics">
+                                                                    <Setter Property="Background" Value="{DynamicResource MathBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding SubjectId}" Value="Russian">
+                                                                    <Setter Property="Background" Value="{DynamicResource RussianBrush}" />
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding SubjectId}" Value="Informatics">
+                                                                    <Setter Property="Background" Value="{DynamicResource InformaticsBrush}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                </Border>
+                                                <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingText}" Margin="8,0,0,0"
+                                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Text="{Binding Mastery, Converter={StaticResource Percent}}" HorizontalAlignment="Right"
+                                                       Style="{StaticResource NumericText}" FontSize="15"
+                                                       Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
+                                        </Grid>
+                                        <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource SecondaryText}" Margin="0,12,0,0"
+                                                   MinHeight="38" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                                        <ProgressBar Value="{Binding Mastery, Mode=OneWay}" Maximum="1" Height="6" Margin="0,6,0,0">
+                                            <ProgressBar.Style>
+                                                <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding SubjectId}" Value="Mathematics">
+                                                            <Setter Property="Foreground" Value="{DynamicResource MathBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding SubjectId}" Value="Russian">
+                                                            <Setter Property="Foreground" Value="{DynamicResource RussianBrush}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding SubjectId}" Value="Informatics">
+                                                            <Setter Property="Foreground" Value="{DynamicResource InformaticsBrush}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </ProgressBar.Style>
+                                        </ProgressBar>
+                                        <TextBlock Text="{Binding Attempts, StringFormat={}{0} попыток}" Style="{StaticResource CaptionText}"
+                                                   Margin="0,8,0,0" TextWrapping="NoWrap" />
+                                        <Button Content="Открыть предмет" Style="{StaticResource PillButton}" Margin="0,12,0,0"
+                                                HorizontalAlignment="Left" Padding="13,7"
+                                                Command="{Binding DataContext.OpenSubjectCommand, ElementName=Root}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+
+                <Border Grid.Column="1" Style="{StaticResource DashboardCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid>
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SoftIcon}" Width="34" Height="34" CornerRadius="11">
+                                    <Path Data="{StaticResource IconBulbGeometry}" Width="17" Height="17" Stretch="Uniform"
+                                          Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                          StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="Smart AI Insights" Style="{StaticResource HeadingText}" TextWrapping="NoWrap" />
+                                    <TextBlock Text="Рекомендации по прогрессу" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Button Content="AI Tutor" Style="{StaticResource PillButton}" Command="{Binding AiCommand}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0" Padding="12,6" />
+                        </Grid>
+
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Insights}" Margin="0,16,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,0,0,12" Margin="0,0,0,12">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="6" Height="6" CornerRadius="3" Margin="0,6,0,0" VerticalAlignment="Top"
+                                                    Background="{DynamicResource Accent}" />
+                                            <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                                                <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding Text}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <StackPanel Grid.Row="2" Margin="0,4,0,0">
+                            <TextBlock Text="{Binding InsightsCaption}" Style="{StaticResource CaptionText}" />
+                            <Button Content="Пройти диагностику" Style="{StaticResource PillButton}" Command="{Binding ZeroCommand}"
+                                    HorizontalAlignment="Left" Margin="0,10,0,0" Padding="13,7" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Row 4: daily missions, achievements, rewards and upcoming challenges -->
+            <Grid Grid.Row="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.32*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="1.05*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Margin="0,0,14,0" Padding="22">
                     <StackPanel>
                         <Grid>
                             <StackPanel>
-                                <TextBlock Text="Ежедневные задания" Style="{StaticResource SubtitleText}" />
-                                <TextBlock Text="{Binding MissionCountText}" Style="{StaticResource SecondaryText}" Margin="0,4,0,0" />
+                                <TextBlock Text="Ежедневные задания" Style="{StaticResource HeadingText}" />
+                                <TextBlock Text="{Binding DailyProgressText}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
                             </StackPanel>
-                            <Button Content="Открыть план" Style="{StaticResource PillButton}" Command="{Binding OpenPlanCommand}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            <Button Content="План" Style="{StaticResource PillButton}" Command="{Binding OpenPlanCommand}"
+                                    HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0" Padding="12,6" />
                         </Grid>
-                        <TextBlock Text="{Binding DailyProgressText}" Style="{StaticResource SecondaryText}" Margin="0,16,0,7" />
-                        <ProgressBar Value="{Binding DailyProgress, Mode=OneWay}" Maximum="1" Height="8" Margin="0,0,0,12" />
-                        <ItemsControl ItemsSource="{Binding Snapshot.TodayMissions}">
+                        <ProgressBar Value="{Binding DailyProgress, Mode=OneWay}" Maximum="1" Height="6" Margin="0,12,0,4" />
+                        <ItemsControl ItemsSource="{Binding Snapshot.TodayMissions}" Margin="0,6,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,11">
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="0,9">
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
                                             <StackPanel>
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="{Binding PlannedMinutes, StringFormat={}{0} мин}" Style="{StaticResource CaptionText}" />
-                                                    <TextBlock Text="{Binding TaskCount, StringFormat=Заданий: {0}}" Style="{StaticResource CaptionText}" Margin="8,0,0,0" />
-                                                </StackPanel>
+                                                <TextBlock Text="{Binding Title}" FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                                <TextBlock Text="{Binding PlannedMinutes, StringFormat={}{0} мин}" Style="{StaticResource CaptionText}"
+                                                           Margin="0,2,0,0" TextWrapping="NoWrap" />
                                             </StackPanel>
-                                            <Border Grid.Column="1" Style="{StaticResource ProfileChip}" Padding="10,5" Margin="12,0,0,0">
-                                                <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}"
-                                                           Foreground="{DynamicResource AccentSecondary}" />
+                                            <Border Grid.Column="1" Style="{StaticResource TagPill}" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding Status}" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
                                             </Border>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="План появится после открытия Dashboard. Пропущенные дни не превращаются в долг."
-                                   Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,12,0,0"
+                        <TextBlock Text="План на сегодня появится после открытия дашборда. Пропущенные дни не превращаются в долг."
+                                   Style="{StaticResource CaptionText}" Margin="0,10,0,0"
                                    Visibility="{Binding HasMissions, Converter={StaticResource InverseBoolean}}" />
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource DashboardCard}">
+
+                <Border Grid.Column="1" Style="{StaticResource DashboardCard}" Margin="0,0,14,0" Padding="22">
                     <StackPanel>
                         <Grid>
-                            <TextBlock Text="Достижения и XP" Style="{StaticResource SubtitleText}" />
-                            <Button Content="Прогресс" Style="{StaticResource PillButton}" Command="{Binding ProgressCommand}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            <TextBlock Text="Достижения" Style="{StaticResource HeadingText}" />
+                            <TextBlock Text="{Binding Achievements.Count, StringFormat={}{0}}" Style="{StaticResource NumericText}"
+                                       HorizontalAlignment="Right" Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
                         </Grid>
-                        <TextBlock Text="{Binding XpValue}" Style="{StaticResource MetricText}" FontSize="30" Margin="0,16,0,0" />
-                        <TextBlock Text="{Binding AchievementSummary}" Style="{StaticResource SecondaryText}" TextWrapping="Wrap" Margin="0,3,0,12" />
-                        <ItemsControl ItemsSource="{Binding Achievements}">
+                        <ItemsControl ItemsSource="{Binding TopAchievements}" Margin="0,10,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource CardHover}" CornerRadius="16" Padding="14" Margin="0,0,0,8">
+                                    <Border Background="{DynamicResource SecondarySurface}" CornerRadius="14" Padding="12" Margin="0,0,0,8">
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                                            <Border Style="{StaticResource SoftIcon}" Width="36" Height="36" CornerRadius="12" Margin="0,0,11,0">
-                                                <TextBlock Text="★" Foreground="{DynamicResource AccentSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource SoftIcon}" Width="32" Height="32" CornerRadius="11">
+                                                <Path Data="{StaticResource IconMedalGeometry}" Width="16" Height="16" Stretch="Uniform"
+                                                      Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                                      StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                             </Border>
-                                            <StackPanel Grid.Column="1">
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                                <TextBlock Text="{Binding Description}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
+                                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding XpAwarded, StringFormat=+{0} XP}" Style="{StaticResource CaptionText}"
-                                                           Foreground="{DynamicResource AccentSecondary}" />
+                                                           Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
                                             </StackPanel>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Text="Здесь появятся реально разблокированные достижения."
-                                   Style="{StaticResource CaptionText}" TextWrapping="Wrap"
+                        <TextBlock Text="Здесь появятся реально разблокированные достижения." Style="{StaticResource CaptionText}"
                                    Visibility="{Binding HasAchievements, Converter={StaticResource InverseBoolean}}" />
                     </StackPanel>
                 </Border>
-            </Grid>
 
-            <Grid Grid.Row="6">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Style="{StaticResource DashboardCard}" Margin="0,0,14,0" Padding="20">
+                <Border Grid.Column="2" Style="{StaticResource DashboardCard}" Margin="0,0,14,0" Padding="22">
                     <StackPanel>
-                        <TextBlock Text="ПРОДОЛЖИТЬ ОБУЧЕНИЕ" Style="{StaticResource CaptionText}" Foreground="{DynamicResource AccentSecondary}" />
-                        <TextBlock Text="{Binding ContinueTopicTitle}" Style="{StaticResource HeadingText}" TextWrapping="Wrap" Margin="0,9,0,5" />
-                        <TextBlock Text="{Binding LevelText}" Style="{StaticResource CaptionText}" />
-                        <Button Content="Продолжить  →" Style="{StaticResource PrimaryButton}" Command="{Binding ContinueCommand}"
-                                HorizontalAlignment="Left" Margin="0,14,0,0" />
+                        <TextBlock Text="XP и награды" Style="{StaticResource HeadingText}" />
+                        <TextBlock Text="{Binding XpValue}" Style="{StaticResource MetricText}" FontSize="27" Margin="0,10,0,0" />
+                        <TextBlock Text="{Binding LevelValue}" Style="{StaticResource CaptionText}" />
+                        <Border Style="{StaticResource InsetCard}" Padding="12" Margin="0,12,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Style="{StaticResource SoftIcon}" Width="30" Height="30" CornerRadius="10"
+                                        Background="{DynamicResource CardBackground}">
+                                    <Path Data="{StaticResource IconSparkGeometry}" Width="15" Height="15" Stretch="Uniform"
+                                          Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                                          StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{Binding AchievementSummary}" Style="{StaticResource CaptionText}" Margin="9,0,0,0"
+                                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                        <Button Content="Магазин наград" Style="{StaticResource PillButton}" Command="{Binding ShopCommand}"
+                                HorizontalAlignment="Left" Margin="0,12,0,0" Padding="13,7" />
                     </StackPanel>
                 </Border>
-                <Border Grid.Column="1" Style="{StaticResource DashboardCard}" Margin="0,0,14,0" Padding="20">
+
+                <Border Grid.Column="3" Style="{StaticResource DashboardCard}" Padding="22">
                     <StackPanel>
-                        <Grid>
-                            <TextBlock Text="Книга ошибок" Style="{StaticResource HeadingText}" />
-                            <Button Content="Открыть" Style="{StaticResource PillButton}" Command="{Binding OpenErrorsCommand}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" />
-                        </Grid>
-                        <TextBlock Text="{Binding ErrorsValue}" Style="{StaticResource MetricText}" FontSize="28" Margin="0,10,0,0" />
-                        <TextBlock Text="открытых ошибок для повторения" Style="{StaticResource CaptionText}" />
-                        <ItemsControl ItemsSource="{Binding Snapshot.UpcomingReviews}" Margin="0,8,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Button Style="{StaticResource PillButton}" Command="{Binding DataContext.OpenTopicCommand, ElementName=Root}"
-                                            CommandParameter="{Binding TopicId}" HorizontalContentAlignment="Left" Margin="0,3">
-                                        <TextBlock Text="{Binding Prompt}" TextTrimming="CharacterEllipsis" MaxWidth="230" />
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-                <Border Grid.Column="2" Style="{StaticResource DashboardCard}" Padding="20">
-                    <StackPanel>
-                        <Grid>
-                            <TextBlock Text="Ближайший босс" Style="{StaticResource HeadingText}" />
-                            <Button Content="К боссам" Style="{StaticResource PillButton}" Command="{Binding OpenBossesCommand}"
-                                    HorizontalAlignment="Right" VerticalAlignment="Top" />
-                        </Grid>
-                        <TextBlock Text="{Binding NextBossTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4" />
+                        <TextBlock Text="Ближайшие испытания" Style="{StaticResource HeadingText}" />
+                        <TextBlock Text="{Binding NextBossTitle}" FontSize="13.5" FontWeight="SemiBold" Margin="0,12,0,3" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding NextBossMeta}" Style="{StaticResource CaptionText}" TextWrapping="Wrap" />
-                        <Button Content="Пробный ЕГЭ  →" Style="{StaticResource PillButton}" Command="{Binding ExamCommand}"
-                                HorizontalAlignment="Left" Margin="0,12,0,0" />
+                        <Border Style="{StaticResource InsetCard}" Padding="12" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Пробный ЕГЭ" Style="{StaticResource CaptionText}" FontWeight="SemiBold" TextWrapping="NoWrap" />
+                                <TextBlock Text="{Binding ExamCountdown}" Style="{StaticResource CaptionText}" Margin="0,2,0,0" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                            <Button Content="К боссам" Style="{StaticResource PillButton}" Command="{Binding OpenBossesCommand}"
+                                    Padding="12,7" Margin="0,0,6,0" />
+                            <Button Content="Пробный ЕГЭ" Style="{StaticResource PillButton}" Command="{Binding ExamCommand}"
+                                    Padding="12,7" Margin="0" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </Grid>

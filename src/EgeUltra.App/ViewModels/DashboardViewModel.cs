@@ -8,6 +8,9 @@ namespace EgeUltra.App.ViewModels;
 
 public sealed record DashboardTrendPoint(string Label, DateTime Date, int Attempts, int CorrectAttempts);
 
+/// <summary>An honest, rule-based observation computed from the persisted dashboard snapshot.</summary>
+public sealed record DashboardInsight(string Title, string Text);
+
 public sealed class DashboardViewModel : ViewModelBase
 {
     private readonly DashboardService _dashboard;
@@ -29,6 +32,7 @@ public sealed class DashboardViewModel : ViewModelBase
         OpenPlanCommand = SafeCommand(() => _navigation.NavigateAsync("Plan"));
         OpenErrorsCommand = SafeCommand(() => _navigation.NavigateAsync("Errors"));
         OpenBossesCommand = SafeCommand(() => _navigation.NavigateAsync("Bosses"));
+        ShopCommand = SafeCommand(() => _navigation.NavigateAsync("Shop"));
         RefreshCommand = SafeCommand(() => LoadAsync());
         OpenSubjectCommand = new RelayCommand<SubjectDashboard>(subject =>
         {
@@ -47,11 +51,24 @@ public sealed class DashboardViewModel : ViewModelBase
     public string LevelText => Snapshot is null ? string.Empty : $"Уровень {Snapshot.Profile.Level} · {Snapshot.Profile.Xp} XP";
     public string CourseProgressValue => Snapshot is null ? "—" : $"{Snapshot.ReadinessPercent}%";
     public string AttemptsValue => Snapshot is null ? "—" : Snapshot.TotalAttempts.ToString();
+    /// <summary>Distinct catalog tasks that were actually answered correctly at least once.</summary>
+    public string CompletedTasksValue => Snapshot is null
+        ? "—"
+        : Snapshot.RecentAttempts.Where(attempt => attempt.IsCorrect).Select(attempt => attempt.TaskId).Distinct().Count().ToString();
+    public string CompletedTasksCaption => Snapshot is null
+        ? string.Empty
+        : $"{Snapshot.RecentAttempts.Select(attempt => attempt.TaskId).Distinct().Count()} уникальных заданий в практике";
+    /// <summary>Sum of the real seconds recorded on saved attempts.</summary>
+    public string StudyTimeValue => Snapshot is null ? "—" : FormatStudyTime(Snapshot.RecentAttempts.Sum(attempt => attempt.Seconds));
+    public string StudyTimeCaption => Snapshot is null
+        ? string.Empty
+        : $"{Snapshot.TotalAttempts} сохранённых попыток";
     public string StreakValue => Snapshot is null ? "—" : $"{Snapshot.Profile.StreakDays} дн.";
     public string ErrorsValue => Snapshot is null ? "—" : Snapshot.ErrorBookCount.ToString();
     public string XpValue => Snapshot is null ? "—" : $"{Snapshot.Profile.Xp:N0} XP";
     public string LevelValue => Snapshot is null ? "—" : $"Уровень {Snapshot.Profile.Level}";
     public IReadOnlyList<Achievement> Achievements => Snapshot?.Achievements ?? Array.Empty<Achievement>();
+    public IReadOnlyList<Achievement> TopAchievements => Achievements.Take(3).ToArray();
     public IReadOnlyList<DashboardTrendPoint> AttemptTrend => BuildAttemptTrend();
     public bool HasAchievements => Achievements.Count > 0;
     public bool HasAttemptData => Snapshot?.TotalAttempts > 0;
@@ -97,6 +114,11 @@ public sealed class DashboardViewModel : ViewModelBase
             return $"За 7 дней сохранено {attempts} попыток, из них {correct} правильных. График обновляется после каждого ответа.";
         }
     }
+    public IReadOnlyList<DashboardInsight> Insights => BuildInsights();
+    public bool HasInsights => Insights.Count > 0;
+    public string InsightsCaption => HasAttemptData
+        ? "Рассчитано по сохранённым попыткам, без внешней AI-модели"
+        : "Появится после первых сохранённых ответов";
     public string AchievementSummary => Achievements.FirstOrDefault() is { } achievement
         ? $"{achievement.Title} · +{achievement.XpAwarded} XP"
         : "Первое достижение появится после первого сохранённого результата.";
@@ -124,6 +146,7 @@ public sealed class DashboardViewModel : ViewModelBase
     public AsyncRelayCommand OpenPlanCommand { get; }
     public AsyncRelayCommand OpenErrorsCommand { get; }
     public AsyncRelayCommand OpenBossesCommand { get; }
+    public AsyncRelayCommand ShopCommand { get; }
     public AsyncRelayCommand RefreshCommand { get; }
     public RelayCommand<SubjectDashboard> OpenSubjectCommand { get; }
     public RelayCommand<string> OpenTopicCommand { get; }
@@ -151,11 +174,19 @@ public sealed class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(LevelText));
         OnPropertyChanged(nameof(CourseProgressValue));
         OnPropertyChanged(nameof(AttemptsValue));
+        OnPropertyChanged(nameof(CompletedTasksValue));
+        OnPropertyChanged(nameof(CompletedTasksCaption));
+        OnPropertyChanged(nameof(StudyTimeValue));
+        OnPropertyChanged(nameof(StudyTimeCaption));
+        OnPropertyChanged(nameof(Insights));
+        OnPropertyChanged(nameof(HasInsights));
+        OnPropertyChanged(nameof(InsightsCaption));
         OnPropertyChanged(nameof(StreakValue));
         OnPropertyChanged(nameof(ErrorsValue));
         OnPropertyChanged(nameof(XpValue));
         OnPropertyChanged(nameof(LevelValue));
         OnPropertyChanged(nameof(Achievements));
+        OnPropertyChanged(nameof(TopAchievements));
         OnPropertyChanged(nameof(AttemptTrend));
         OnPropertyChanged(nameof(HasAchievements));
         OnPropertyChanged(nameof(HasAttemptData));
@@ -175,6 +206,51 @@ public sealed class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasUpcomingReviews));
         OnPropertyChanged(nameof(HasRecentExams));
         OnPropertyChanged(nameof(HasNextBoss));
+    }
+
+    private static string FormatStudyTime(int totalSeconds)
+    {
+        if (totalSeconds <= 0) return "0 мин";
+        var hours = totalSeconds / 3600;
+        var minutes = totalSeconds % 3600 / 60;
+        return hours > 0 ? $"{hours} ч {minutes:00} м" : $"{Math.Max(1, minutes)} мин";
+    }
+
+    private IReadOnlyList<DashboardInsight> BuildInsights()
+    {
+        if (Snapshot is not { } snapshot) return Array.Empty<DashboardInsight>();
+        if (snapshot.TotalAttempts == 0)
+        {
+            return new[]
+            {
+                new DashboardInsight("Начни с диагностики",
+                    "Пока нет сохранённых попыток. Диагностика определит стартовый уровень, и рекомендации появятся из реального прогресса.")
+            };
+        }
+
+        var insights = new List<DashboardInsight>();
+        var withAttempts = snapshot.Subjects.Where(subject => subject.Attempts > 0).OrderBy(subject => subject.Mastery).ToArray();
+        if (withAttempts.FirstOrDefault() is { } weakest)
+        {
+            insights.Add(new DashboardInsight($"Точка роста · {weakest.Title}",
+                $"{weakest.Mastery:P0} освоения по {weakest.Attempts} попыткам. Следующая тема: {weakest.NextTopicTitle}."));
+        }
+        if (withAttempts.LastOrDefault() is { } strongest && strongest.SubjectId != withAttempts.FirstOrDefault()?.SubjectId)
+        {
+            insights.Add(new DashboardInsight($"Сильная сторона · {strongest.Title}",
+                $"{strongest.Mastery:P0} освоения и {strongest.Attempts} попыток. Закрепи результат практикой формата ЕГЭ."));
+        }
+        if (snapshot.WeakTopics.Count > 0)
+        {
+            insights.Add(new DashboardInsight($"Повторение · {snapshot.WeakTopics.Count} тем",
+                "Есть темы с освоением ниже 60%. Открой книгу ошибок, чтобы повторить их по реальным ошибкам."));
+        }
+        if (snapshot.Profile.StreakDays >= 2)
+        {
+            insights.Add(new DashboardInsight($"Серия · {snapshot.Profile.StreakDays} дн.",
+                $"Ежедневная практика по {snapshot.Profile.DailyMinutes} мин удерживает прогресс. Не разрывай серию."));
+        }
+        return insights.Take(2).ToArray();
     }
 
     private IReadOnlyList<DashboardTrendPoint> BuildAttemptTrend()

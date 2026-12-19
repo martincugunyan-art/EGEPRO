@@ -2,19 +2,26 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              MinHeight="180"
+             Background="Transparent"
              ClipToBounds="True">
     <Grid Background="Transparent">
         <Canvas x:Name="Plot" ClipToBounds="True" Background="Transparent" />
-        <TextBlock x:Name="EmptyText"
-                   Panel.ZIndex="10"
-                   Text="Нет данных для графика"
-                   FontSize="12"
-                   Foreground="{DynamicResource TextSecondary}"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   TextAlignment="Center"
-                   TextWrapping="Wrap"
-                   IsHitTestVisible="False"
-                   Visibility="Collapsed" />
+        <Border x:Name="EmptyHost" Panel.ZIndex="10" Background="Transparent"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                Visibility="Collapsed" IsHitTestVisible="False" Padding="12">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="320">
+                <Border Width="38" Height="38" CornerRadius="13" Background="{DynamicResource SoftGreen}"
+                        HorizontalAlignment="Center" Margin="0,0,0,12">
+                    <Path Data="{StaticResource IconTrendGeometry}" Width="18" Height="18" Stretch="Uniform"
+                          Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.6" Fill="Transparent"
+                          StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="EmptyText"
+                           Text="Пока недостаточно данных. Пройди первые тренировочные задания, чтобы увидеть статистику"
+                           FontSize="12.5" Foreground="{DynamicResource TextSecondary}"
+                           HorizontalAlignment="Center" TextAlignment="Center"
+                           TextWrapping="Wrap" LineHeight="19" />
+            </StackPanel>
+        </Border>
     </Grid>
 </UserControl>

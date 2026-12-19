@@ -31,8 +31,12 @@ public partial class DashboardView : UserControl
 
     private void UpdateCharts(DashboardViewModel viewModel)
     {
-        MasteryChart.SetSubjectMastery(viewModel.Snapshot?.Subjects.Select(subject =>
-            (subject.Title, subject.Mastery, subject.ColorHex)) ?? Enumerable.Empty<(string, double, string)>());
+        var snapshot = viewModel.Snapshot;
+        var mastery = snapshot is null
+            ? Array.Empty<(string, double)>()
+            : snapshot.Subjects.Select(subject => (subject.Title, subject.Mastery)).ToArray();
+        var hasAttempts = snapshot is not null && snapshot.Subjects.Any(subject => subject.Attempts > 0);
+        MasteryChart.SetSubjectMastery(mastery, hasAttempts);
         AttemptChart.SetAttemptTrend(viewModel.AttemptTrend.Select(point =>
             (point.Label, (double)point.Attempts, (double)point.CorrectAttempts)));
     }
