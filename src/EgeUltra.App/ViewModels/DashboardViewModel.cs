@@ -69,6 +69,17 @@ public sealed class DashboardViewModel : ViewModelBase
     public string LevelValue => Snapshot is null ? "—" : $"Уровень {Snapshot.Profile.Level}";
     public IReadOnlyList<Achievement> Achievements => Snapshot?.Achievements ?? Array.Empty<Achievement>();
     public IReadOnlyList<Achievement> TopAchievements => Achievements.Take(3).ToArray();
+    /// <summary>Three most relevant missions keep the bottom row balanced; the rest stay in the plan screen.</summary>
+    public IReadOnlyList<StudyMission> TopMissions => Snapshot?.TodayMissions.Take(3).ToArray() ?? Array.Empty<StudyMission>();
+    public string MissionsOverflowText
+    {
+        get
+        {
+            var total = Snapshot?.TodayMissions.Count ?? 0;
+            return total > 3 ? $"и ещё {total - 3} в плане на сегодня" : string.Empty;
+        }
+    }
+    public bool HasMissionOverflow => (Snapshot?.TodayMissions.Count ?? 0) > 3;
     public IReadOnlyList<DashboardTrendPoint> AttemptTrend => BuildAttemptTrend();
     public bool HasAchievements => Achievements.Count > 0;
     public bool HasAttemptData => Snapshot?.TotalAttempts > 0;
@@ -187,6 +198,9 @@ public sealed class DashboardViewModel : ViewModelBase
         OnPropertyChanged(nameof(LevelValue));
         OnPropertyChanged(nameof(Achievements));
         OnPropertyChanged(nameof(TopAchievements));
+        OnPropertyChanged(nameof(TopMissions));
+        OnPropertyChanged(nameof(MissionsOverflowText));
+        OnPropertyChanged(nameof(HasMissionOverflow));
         OnPropertyChanged(nameof(AttemptTrend));
         OnPropertyChanged(nameof(HasAchievements));
         OnPropertyChanged(nameof(HasAttemptData));

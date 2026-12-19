@@ -74,7 +74,7 @@ public sealed partial class AnalyticsChart : UserControl
         for (var index = 0; index < _bars.Count; index++)
         {
             var bar = _bars[index];
-            var barWidth = Math.Min(96, slot * 0.36);
+            var barWidth = Math.Min(64, slot * 0.26);
             var x = left + slot * index + (slot - barWidth) / 2;
             var barHeight = Math.Clamp(bar.Value, 0, 1) * plotHeight;
             var y = top + plotHeight - barHeight;
@@ -83,7 +83,7 @@ public sealed partial class AnalyticsChart : UserControl
             {
                 Width = barWidth,
                 Height = plotHeight,
-                CornerRadius = new CornerRadius(14),
+                CornerRadius = new CornerRadius(10),
                 Background = ResourceBrush("ChartTrackBrush", Brushes.WhiteSmoke)
             };
             Canvas.SetLeft(track, x);
@@ -96,7 +96,7 @@ public sealed partial class AnalyticsChart : UserControl
                 {
                     Width = barWidth,
                     Height = barHeight,
-                    CornerRadius = new CornerRadius(14),
+                    CornerRadius = new CornerRadius(10),
                     Background = SeriesBrush(index)
                 };
                 Canvas.SetLeft(fill, x);

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Media;
+using EgeUltra.Core.Models;
 
 namespace EgeUltra.App.Converters;
 
@@ -45,6 +46,21 @@ public sealed class HexToBrushConverter : IValueConverter
             return Brushes.Transparent;
         }
     }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
+/// <summary>Russian labels for persisted mission states (the enum itself is English).</summary>
+public sealed class MissionStatusTextConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
+    {
+        MissionStatus.Planned => "Запланировано",
+        MissionStatus.InProgress => "В работе",
+        MissionStatus.Completed => "Готово",
+        MissionStatus.Skipped => "Пропущено",
+        _ => value?.ToString() ?? string.Empty
+    };
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }

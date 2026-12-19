@@ -23,6 +23,7 @@
             <converters:NullToVisibilityConverter x:Key="NullToVisibility" />
             <converters:EmptyToVisibilityConverter x:Key="EmptyToVisibility" />
             <converters:PercentConverter x:Key="Percent" />
+            <converters:MissionStatusTextConverter x:Key="MissionStatus" />
             <converters:HexToBrushConverter x:Key="HexToBrush" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
             <Style TargetType="Window">

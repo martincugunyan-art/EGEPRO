@@ -157,7 +157,7 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
                         <Border Style="{StaticResource ProfileChip}" Margin="0,0,8,0" ToolTip="Монеты за решённые задания">
                             <StackPanel Orientation="Horizontal">
-                                <Path Data="{StaticResource IconShopGeometry}" Width="14" Height="14" Stretch="Uniform"
+                                <Path Data="{StaticResource IconCoinGeometry}" Width="14" Height="14" Stretch="Uniform"
                                       Stroke="{DynamicResource AccentSecondary}" StrokeThickness="1.7" Fill="Transparent"
                                       StrokeLineJoin="Round" VerticalAlignment="Center" />
                                 <TextBlock Text="{Binding Coins, StringFormat={}{0:N0}}" Margin="7,0,0,0" FontSize="13"
