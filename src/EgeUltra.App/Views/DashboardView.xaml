@@ -169,7 +169,7 @@
                         <Grid>
                             <StackPanel>
                                 <TextBlock Text="Освоение предметов" Style="{StaticResource SubtitleText}" />
-                                <TextBlock Text="Mastery по сохранённым попыткам" Style="{StaticResource SecondaryText}" Margin="0,3,0,0" />
+                                <TextBlock Text="Доля освоенных тем по сохранённым попыткам" Style="{StaticResource SecondaryText}" Margin="0,3,0,0" />
                             </StackPanel>
                             <Border Style="{StaticResource TagPill}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0">
                                 <TextBlock Text="3 предмета" Style="{StaticResource CaptionText}" FontWeight="SemiBold"
@@ -242,8 +242,8 @@
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Border Width="8" Height="8" CornerRadius="4" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Top">
+                                                <Border Width="8" Height="8" CornerRadius="4" Margin="0,8,0,0" VerticalAlignment="Top">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Background" Value="{DynamicResource Accent}" />
@@ -261,17 +261,15 @@
                                                         </Style>
                                                     </Border.Style>
                                                 </Border>
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource HeadingText}" Margin="8,0,0,0"
-                                                           TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Title}" FontSize="15.5" FontWeight="SemiBold" Margin="8,0,0,0"
+                                                           LineHeight="21" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <TextBlock Grid.Column="1" Text="{Binding Mastery, Converter={StaticResource Percent}}"
-                                                       Margin="8,0,0,0" VerticalAlignment="Center"
-                                                       Style="{StaticResource NumericText}" FontSize="15"
+                                                       Margin="8,0,0,0" VerticalAlignment="Top"
+                                                       Style="{StaticResource NumericText}" FontSize="16"
                                                        Foreground="{DynamicResource AccentSecondary}" TextWrapping="NoWrap" />
                                         </Grid>
-                                        <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource SecondaryText}" Margin="0,12,0,0"
-                                                   MinHeight="38" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
-                                        <ProgressBar Value="{Binding Mastery, Mode=OneWay}" Maximum="1" Height="6" Margin="0,6,0,0">
+                                        <ProgressBar Value="{Binding Mastery, Mode=OneWay}" Maximum="1" Height="6" Margin="0,12,0,0">
                                             <ProgressBar.Style>
                                                 <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
                                                     <Style.Triggers>
@@ -289,7 +287,13 @@
                                             </ProgressBar.Style>
                                         </ProgressBar>
                                         <TextBlock Text="{Binding Attempts, StringFormat={}{0} попыток}" Style="{StaticResource CaptionText}"
-                                                   Margin="0,8,0,0" TextWrapping="NoWrap" />
+                                                   Margin="0,9,0,0" TextWrapping="NoWrap" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                            <TextBlock Text="Далее:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
+                                            <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource CaptionText}" Margin="5,0,0,0"
+                                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding NextTopicTitle}" />
+                                        </StackPanel>
                                         <Button Content="Открыть предмет" Style="{StaticResource PillButton}" Margin="0,12,0,0"
                                                 HorizontalAlignment="Left" Padding="13,7"
                                                 Command="{Binding DataContext.OpenSubjectCommand, ElementName=Root}"
