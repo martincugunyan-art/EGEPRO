@@ -312,12 +312,16 @@
                                                 </StackPanel>
                                             </Button>
                                         </Grid>
-                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <Grid Margin="0,6,0,0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
                                             <TextBlock Text="Далее:" Style="{StaticResource CaptionText}" TextWrapping="NoWrap" />
-                                            <TextBlock Text="{Binding NextTopicTitle}" Style="{StaticResource CaptionText}" Margin="5,0,0,0"
-                                                       TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                                            <TextBlock Grid.Column="1" Text="{Binding NextTopicTitle}" Style="{StaticResource CaptionText}"
+                                                       Margin="5,0,0,0" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
                                                        ToolTip="{Binding NextTopicTitle}" />
-                                        </StackPanel>
+                                        </Grid>
                                     </StackPanel>
                                 </Border>
                             </DataTemplate>

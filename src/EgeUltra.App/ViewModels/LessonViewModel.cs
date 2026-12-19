@@ -68,13 +68,26 @@ public sealed class LessonViewModel : ViewModelBase
                 : "Свободная практика: можно перейти к другому заданию.";
         });
         ToggleProgramModeCommand = new RelayCommand(() => _ = RunSafeAsync(ToggleProgramModeAsync));
+        PickChoiceCommand = new RelayCommand<string>(choice =>
+        {
+            if (!string.IsNullOrWhiteSpace(choice)) Answer = choice;
+        });
         OpenErrorsCommand = SafeCommand(() => _navigation.NavigateAsync("Errors"));
     }
 
     public IReadOnlyList<ISubjectCatalog> Subjects { get; }
     public IReadOnlyList<LearningTopic> Topics => _catalog.GetTopics(SelectedSubject);
     public IReadOnlyList<TopicAccessItem> TopicItems { get => _topicItems; private set => SetProperty(ref _topicItems, value); }
-    public SubjectId SelectedSubject { get => _selectedSubject; private set { if (SetProperty(ref _selectedSubject, value)) OnPropertyChanged(nameof(Topics)); } }
+    public SubjectId SelectedSubject
+    {
+        get => _selectedSubject;
+        private set
+        {
+            if (!SetProperty(ref _selectedSubject, value)) return;
+            OnPropertyChanged(nameof(Topics));
+            OnPropertyChanged(nameof(SubjectTitle));
+        }
+    }
     public LearningTopic? Topic { get => _topic; private set => SetProperty(ref _topic, value); }
     public LearningTask? CurrentTask { get => _currentTask; private set => SetProperty(ref _currentTask, value); }
     public ExplanationContent? Explanation { get => _explanation; private set => SetProperty(ref _explanation, value); }
@@ -85,7 +98,12 @@ public sealed class LessonViewModel : ViewModelBase
     public bool TeachUntilSolved
     {
         get => _teachUntilSolved;
-        set { if (SetProperty(ref _teachUntilSolved, value)) OnPropertyChanged(nameof(ModeText)); }
+        set
+        {
+            if (!SetProperty(ref _teachUntilSolved, value)) return;
+            OnPropertyChanged(nameof(ModeText));
+            OnPropertyChanged(nameof(TeachModeButtonText));
+        }
     }
     public bool MainProgramOnly { get => _mainProgramOnly; private set { if (SetProperty(ref _mainProgramOnly, value)) { OnPropertyChanged(nameof(ModeText)); OnPropertyChanged(nameof(ProgramModeButtonText)); } } }
     public string ProgramModeButtonText => MainProgramOnly ? "Фундамент и диагностика" : "Вернуться в основную программу";
@@ -105,7 +123,34 @@ public sealed class LessonViewModel : ViewModelBase
         ? $"{metadata.Year} · {metadata.Source} · {(metadata.IsOfficial ? "официальный источник" : "не официальный материал ФИПИ")}"
         : string.Empty;
 
+    public string SubjectTitle => Subjects.FirstOrDefault(subject => subject.Subject.Id == SelectedSubject)?.Subject.Name ?? SelectedSubject.ToString();
+    public TopicAccessItem? CurrentTopicItem => Topic is null ? null : TopicItems.FirstOrDefault(item => item.Topic.Id == Topic.Id);
+    public double TopicMastery => Math.Clamp(CurrentTopicItem?.Mastery ?? 0, 0, 1);
+    public string TopicMasteryText => $"Освоение темы · {TopicMastery:P0}";
+    public string LessonSummary => string.IsNullOrWhiteSpace(Topic?.Summary) ? "Выбери тему в оглавлении, чтобы начать урок." : Topic!.Summary;
+    public string LessonExample => Topic?.Content.SimpleExample ?? string.Empty;
+    public string LessonWhy => Topic?.Content.WhyItWorks ?? string.Empty;
+    public IReadOnlyList<string> LessonSteps => Topic?.Content.StepByStep ?? Array.Empty<string>();
+    public IReadOnlyList<string> LessonMistakes => Topic?.Content.CommonMistakes ?? Array.Empty<string>();
+    public bool HasLessonSteps => LessonSteps.Count > 0;
+    public bool HasLessonMistakes => LessonMistakes.Count > 0;
+    public bool HasChoices => CurrentTask is { Choices.Count: > 0 };
+    public string ExplanationStyleText => Explanation?.Style switch
+    {
+        ExplanationStyle.Analogy => "Аналогия",
+        ExplanationStyle.Visualization => "Визуализация",
+        ExplanationStyle.Scientific => "Научное объяснение",
+        ExplanationStyle.Examples => "Примеры",
+        ExplanationStyle.StepByStep => "По шагам",
+        ExplanationStyle.WhyItWorks => "Почему работает",
+        ExplanationStyle.Practice => "Практика",
+        _ => "Простое объяснение"
+    };
+    public string TeachModeButtonText => TeachUntilSolved ? "Учи, пока не решу" : "Свободная практика";
+    public string TaskDifficultyText => CurrentTask is null ? string.Empty : DifficultyText(CurrentTask.Difficulty);
+
     public RelayCommand<SubjectId> SelectSubjectCommand { get; }
+    public RelayCommand<string> PickChoiceCommand { get; }
     public RelayCommand<TopicAccessItem> SelectTopicCommand { get; }
     public RelayCommand<ExplanationStyle> ExplainCommand { get; }
     public RelayCommand NotUnderstoodCommand { get; }
@@ -228,7 +273,8 @@ public sealed class LessonViewModel : ViewModelBase
     {
         if (string.IsNullOrEmpty(_topicId)) return;
         Explanation = _explainer.Explain(_topicId, style, mainProgramOnly: MainProgramOnly);
-        StatusMessage = $"Способ объяснения: {style}";
+        OnPropertyChanged(nameof(ExplanationStyleText));
+        StatusMessage = $"Способ объяснения: {ExplanationStyleText}";
     }
 
     private void ExplainDifferently()
@@ -342,6 +388,19 @@ public sealed class LessonViewModel : ViewModelBase
         OnPropertyChanged(nameof(TaskPositionText));
         OnPropertyChanged(nameof(MaterialStatusText));
         OnPropertyChanged(nameof(ProgramModeButtonText));
+        OnPropertyChanged(nameof(CurrentTopicItem));
+        OnPropertyChanged(nameof(TopicMastery));
+        OnPropertyChanged(nameof(TopicMasteryText));
+        OnPropertyChanged(nameof(LessonSummary));
+        OnPropertyChanged(nameof(LessonExample));
+        OnPropertyChanged(nameof(LessonWhy));
+        OnPropertyChanged(nameof(LessonSteps));
+        OnPropertyChanged(nameof(LessonMistakes));
+        OnPropertyChanged(nameof(HasLessonSteps));
+        OnPropertyChanged(nameof(HasLessonMistakes));
+        OnPropertyChanged(nameof(HasChoices));
+        OnPropertyChanged(nameof(TaskDifficultyText));
+        OnPropertyChanged(nameof(ExplanationStyleText));
     }
 
     private void CheckUnderstanding()

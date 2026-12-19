@@ -50,6 +50,19 @@ public sealed class HexToBrushConverter : IValueConverter
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>True when every supplied value is equal — used to highlight the active subject chip.</summary>
+public sealed class AllEqualConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
+    {
+        if (values.Length < 2) return false;
+        var first = values[0];
+        return values.All(value => Equals(value, first));
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 /// <summary>Russian labels for persisted mission states (the enum itself is English).</summary>
 public sealed class MissionStatusTextConverter : IValueConverter
 {
